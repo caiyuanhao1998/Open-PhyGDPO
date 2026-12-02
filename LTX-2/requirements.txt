@@ -1,0 +1,11 @@
+# Install the CUDA-enabled PyTorch, TorchVision and TorchAudio first.
+accelerate==1.16.0
+av==18.1.1
+bitsandbytes==0.50.2
+imageio-ffmpeg==0.6.0
+numpy==2.2.6
+peft==0.22.0
+requests==2.34.2
+safetensors==0.8.0
+torchcodec==0.10.0
+transformers==5.14.1

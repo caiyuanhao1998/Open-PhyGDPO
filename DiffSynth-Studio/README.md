@@ -10,7 +10,7 @@
 [![project](https://img.shields.io/badge/project-page-green)](https://caiyuanhao1998.github.io/project/PhyGDPO/)
 [![Hugging Face](https://img.shields.io/badge/🤗%20Hugging%20Face-Data-yellow)](https://huggingface.co/datasets/CaiYuanhao/PhyGDPO)
 [![Hugging Face](https://img.shields.io/badge/🤗%20Hugging%20Face-Model-yellow)](https://huggingface.co/CaiYuanhao/PhyGDPO)
-[![Hugging Face](https://img.shields.io/badge/🤗%20Online-Demo-yellow)](https://huggingface.co/spaces/CaiYuanhao/PhyGDPO)
+[![Hugging Face](https://img.shields.io/badge/🤗%20Online-Demo-yellow)](https://huggingface.co/spaces/CaiYuanhao/PhyGDPO-Wan)
 
 <h3>PhyGDPO: Physics-Aware Groupwise Direct Preference <br> Optimization for Physically Consistent Text-to-Video Generation</h3>
 
@@ -82,7 +82,7 @@ The commands above place the weights in the following folders. For an existing i
 
 ### 2.2. Gradio Demo
 
-Launch the local demo and open `http://127.0.0.1:7860`. Choose Wan-2.1-Fast-14B for image-to-video generation, or one of the two T2V models for text-to-video generation. [Online demo](https://huggingface.co/spaces/CaiYuanhao/PhyGDPO)
+Launch the local demo and open `http://127.0.0.1:7860`. Choose Wan-2.1-Fast-14B for image-to-video generation, or one of the two T2V models for text-to-video generation. [Online demo](https://huggingface.co/spaces/CaiYuanhao/PhyGDPO-Wan)
 
 ```sh
 python apps/gradio/phygdpo/app.py

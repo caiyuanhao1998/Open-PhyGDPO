@@ -1,0 +1,117 @@
+training_strategy:
+  name: flexible
+  share_sigmas: true
+  model:
+    model_path: ""
+    text_encoder_path: ""
+    video_vae_path: ""
+    load_text_encoder_in_8bit: true
+    audio_vae_path: ""
+  training_mode: lora
+  lora:
+    rank: 32
+    alpha: 32
+    dropout: 0.0
+    target_modules:
+    - attn1.to_q
+    - attn1.to_k
+    - attn1.to_v
+    - attn1.to_out.0
+    - attn2.to_q
+    - attn2.to_k
+    - attn2.to_v
+    - attn2.to_out.0
+    - audio_attn1.to_q
+    - audio_attn1.to_k
+    - audio_attn1.to_v
+    - audio_attn1.to_out.0
+    - audio_attn2.to_q
+    - audio_attn2.to_k
+    - audio_attn2.to_v
+    - audio_attn2.to_out.0
+    - audio_to_video_attn.to_q
+    - audio_to_video_attn.to_k
+    - audio_to_video_attn.to_v
+    - audio_to_video_attn.to_out.0
+    - video_to_audio_attn.to_q
+    - video_to_audio_attn.to_k
+    - video_to_audio_attn.to_v
+    - video_to_audio_attn.to_out.0
+  quantization: null
+  data:
+    preprocessed_data_root: ""
+    num_dataloader_workers: 1
+    dataset_file: ""
+    resolution_buckets:
+    - - 832
+      - 480
+      - 81
+    encode_batch_size: 1
+    encode_num_workers: 0
+    vae_tiling: true
+    skip_audio: false
+  video:
+    is_generated: true
+    latents_dir: latents
+    conditions:
+    - type: first_frame
+      probability: 1.0
+  audio:
+    is_generated: true
+    latents_dir: audio_latents
+  optimizer:
+    learning_rate: 1.0e-05
+    optimizer_type: adamw
+    scheduler_type: constant
+    scheduler_params: {}
+    gradient_checkpointing: true
+  timestep_sampling:
+    timestep_sampling_mode: shifted_logit_normal
+    timestep_sampling_params: {}
+  validation:
+    samples: []
+    negative_prompt: worst quality, inconsistent motion, blurry, jittery, distorted
+    video_dims:
+    - 832
+    - 480
+    - 81
+    frame_rate: 24.0
+    seed: 42
+    inference_steps: 8
+    video_cfg_scale: 1.0
+    audio_cfg_scale: 1.0
+    video_stg_scale: 1.0
+    audio_stg_scale: 1.0
+    stg_blocks:
+    - 28
+    guidance_rescale: 0.7
+    video_modality_guidance_scale: 3.0
+    audio_modality_guidance_scale: 3.0
+    generate_audio: true
+optimization:
+  steps: 22
+  batch_size: 1
+  gradient_accumulation_steps: 8
+  max_grad_norm: 1.0
+  mixed_precision_mode: bf16
+  offload_optimizer_during_validation: false
+validation:
+  interval: null
+  skip_initial_validation: true
+checkpoints:
+  load_checkpoint: null
+  interval: 8
+  keep_last_n: -1
+  precision: bfloat16
+wandb:
+  enabled: false
+  project: ltx-2-trainer
+  entity: null
+  tags:
+  - ltx2
+  - lora
+  - image-to-audio-video
+  log_validation_videos: false
+allow_stale_preprocessed: false
+seed: 20261121
+output_dir: ""

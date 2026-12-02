@@ -20,4 +20,6 @@ DiffSynth-Studio/weightlifting_1.3B.mp4
 DiffSynth-Studio/weightlifting_1.3B_PhyGDPO.mp4
 DiffSynth-Studio/json_file/
 DiffSynth-Studio/models/pretrained/
+LTX-2/.upstream/
+LTX-2/models/
 *.mp4

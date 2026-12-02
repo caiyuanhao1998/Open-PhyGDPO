@@ -10,7 +10,7 @@
 [![project](https://img.shields.io/badge/project-page-green)](https://caiyuanhao1998.github.io/project/PhyGDPO/)
 [![Hugging Face](https://img.shields.io/badge/🤗%20Hugging%20Face-Data-yellow)](https://huggingface.co/datasets/CaiYuanhao/PhyGDPO)
 [![Hugging Face](https://img.shields.io/badge/🤗%20Hugging%20Face-Model-yellow)](https://huggingface.co/CaiYuanhao/PhyGDPO)
-[![Hugging Face](https://img.shields.io/badge/🤗%20Online-Demo-yellow)](https://huggingface.co/spaces/CaiYuanhao/PhyGDPO)
+[![Hugging Face](https://img.shields.io/badge/🤗%20Online-Demo-yellow)](https://huggingface.co/spaces/CaiYuanhao/PhyGDPO-Wan)
 
 <h3>PhyGDPO: Physics-Aware Groupwise Direct Preference <br> Optimization for Physically Consistent Text-to-Video Generation</h3> 
 
@@ -141,7 +141,8 @@ This is a re-implementation of our work "PhyGDPO: Physics-Aware Groupwise Direct
 
 ### News
 
-- **2026.11.24 :** We built an [online demo](https://huggingface.co/spaces/CaiYuanhao/PhyGDPO) on HuggingFace. Welcome to have a try 🤗
+- **2026.12.02 :** PhyGDPO now supports **audio-video generation**. We have open-sourced our [LTX-2.5 post-training code](LTX-2/README.md). Feel free to check it out!
+- **2026.11.24 :** We built an [online demo](https://huggingface.co/spaces/CaiYuanhao/PhyGDPO-Wan) on HuggingFace. Welcome to have a try 🤗
 - **2026.11.24 :** PhyGDPO now supports **Image-to-Video Generation**. We successfully applied it to **Wan-2.1-Fast-14B** to generate sports videos from a starting frame and a text prompt.
 - **2026.11.07 :** New comparison videos with <img src="https://cdn.simpleicons.org/bytedance/00D1D1" height="14" style="vertical-align:middle;"> **Seedance** are now on our [project page](https://caiyuanhao1998.github.io/project/PhyGDPO/) and [Hugging Face](https://huggingface.co/datasets/CaiYuanhao/PhyGDPO_demo/tree/main/Main_Comparison) 🎬
 - **2026.11.07 :** Tencent's latest video gen world model <img src="https://www.google.com/s2/favicons?domain=hy-nomas.hy.tencent.com&sz=64" height="16" style="vertical-align:middle;"> **[Hy-Nomas](https://hy-nomas.hy.tencent.com/)** cites our work and demonstrates that **PhyGDPO can improve the physical consistency of world models**. 🌍
@@ -162,6 +163,8 @@ To construct training pairs from scratch using the original text-to-video data, 
 
 ## 2. Model Training and Inference
 We use the Wan2.1-T2V-14B as the base model and post-train it with our PhyGDPO framework. Our code is developed based on the DiffSynth GitHub repository. Please enter the [DiffSynth-Studio](DiffSynth-Studio/) folder and refer to its `README.md` for detailed instructions on model training and inference.
+
+For joint audio-video generation with **LTX-2.5-Fast-22B**, see the [LTX-2.5 guide](LTX-2/README.md) for post-training and inference.
 
 &nbsp;
 
