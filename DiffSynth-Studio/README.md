@@ -106,7 +106,7 @@ Use Wan2.1-Fast-14B or Wan2.2-Fast-14B with a starting frame, or use Wan2.1-T2V-
 
 ### 2.3. Inference
 
-Run the two commands for each model to compare the base and PhyGDPO weights with the same prompt and seed. The Fast-14B example also uses the same starting frame. Set `--num-gpus` to the number of GPUs to use.
+Compare the base and fine-tuned weights using the same prompt and seed. The image-to-video examples also use the same starting frame. Set `--num-gpus` in the Wan2.1 commands to select the GPU count.
 
 (1) Wan2.1-T2V-1.3B
 
@@ -233,6 +233,31 @@ python examples/wanvideo/inference.py --model t2v-14b --weights phygdpo --num-gp
 
 &nbsp;
 
+(4) Wan2.2-Fast-14B
+
+Generate the baseline and Step 8 videos on eight GPUs with the same first frame, prompt, and seed. The default is 832 × 480 at 16 fps, with 81 frames and four denoising steps.
+
+```sh
+torchrun --standalone --nproc_per_node=8 examples/wanvideo/wan22_fast_training/inference.py \
+  --image examples/wanvideo/fast_i2v_training/evaluation/inputs/gymnastics-p2.png \
+  --prompt "A gymnast takes a short run toward the vaulting table, plants both hands on it, and pushes off to land upright on the mat." \
+  --seed 0 --adapter models/pretrained/Wan2.2-Fast-TI2V-14B_PhyGDPO/step-0008 \
+  --baseline-output outputs/gymnastics_wan22_base.mp4 --output outputs/gymnastics_wan22_step8.mp4
+```
+
+<p align="center">
+<table>
+  <tr><th colspan="2">Gymnastics · Scene 2</th></tr>
+  <tr>
+    <td><img src="img/wan22_gymnastics_2.gif" width="468" height="270" alt="Gymnastics Scene 2 with the Wan2.2-Fast base model"></td>
+    <td><img src="img/wan22_gymnastics_2_step8.gif" width="468" height="270" alt="Gymnastics Scene 2 after Wan2.2-Fast fine-tuning"></td>
+  </tr>
+  <tr><th>Wan2.2-Fast-14B</th><th>Wan2.2-Fast-14B · Step 8</th></tr>
+</table>
+</p>
+
+&nbsp;
+
 ## 3. Training
 
 ### 3.1. Prepare Data
@@ -317,6 +342,20 @@ All three models save their checkpoints in model-specific folders under `models/
 For T2V LoRA training, each `step-*.safetensors` is the inference adapter. Keep it with its matching `state-step-*` folder to resume with the same base weights. Earlier full checkpoints can also be resumed.
 
 For Wan2.1-T2V-14B, the launcher enables FSDP2 with CPU offload when any of the eight GPUs has less than 40 GiB of VRAM. To resume an offloaded run on larger cards, use `PHYGDPO_TRAIN_CPU_OFFLOAD=1 bash train_14B.sh`.
+
+#### Wan2.2-Fast-14B
+
+Download the real sports clips and run SFT or online PhyGDPO on eight GPUs.
+
+```sh
+python downloads/download_training_data.py fast-14b --positives-only
+bash train_wan22_fast_14B.sh sft
+bash train_wan22_fast_14B.sh dpo
+```
+
+Online PhyGDPO starts from the released Step 8 LoRAs by default. It generates negatives with the current policy using the real clip's first frame and caption. The preference objective uses the frozen Step 8 reference with α = γ = 1. Set `--num-negatives 2` to average two preference terms per positive.
+
+Checkpoints are saved under `models/train/Wan2.2-Fast-TI2V-14B/`. To start online PhyGDPO from your own Step 8, run `bash train_wan22_fast_14B.sh dpo --init-adapter models/train/Wan2.2-Fast-TI2V-14B/sft/step-0008`.
 
 &nbsp;
 
