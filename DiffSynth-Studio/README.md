@@ -264,11 +264,13 @@ torchrun --standalone --nproc_per_node=8 examples/wanvideo/wan22_fast_training/i
 
 #### Download real positive data
 
-Download the real videos and captions for all three models to `data/`. Each video is stored once, and each model has its own manifest. Then choose one of the two options below to prepare the negatives.
+Download the real videos and captions for all four Wan models to `data/`. Each video is stored once. Wan2.2-Fast-14B uses the same real clips and captions as Wan2.1-Fast-14B.
 
 ```sh
 python downloads/download_training_data.py all-positives
 ```
+
+For the three Wan2.1 models, choose one of the two options below to prepare negatives. For Wan2.2-Fast-14B, go directly to [Section 3.2](#32-train-model). Online PhyGDPO generates negatives during training.
 
 #### Option-1: generate your own negative data
 
