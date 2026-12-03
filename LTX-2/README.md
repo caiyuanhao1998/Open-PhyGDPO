@@ -10,7 +10,7 @@
 [![project](https://img.shields.io/badge/project-page-green)](https://caiyuanhao1998.github.io/project/PhyGDPO/)
 [![Hugging Face](https://img.shields.io/badge/🤗%20Hugging%20Face-Data-yellow)](https://huggingface.co/datasets/CaiYuanhao/PhyGDPO)
 [![Hugging Face](https://img.shields.io/badge/🤗%20Hugging%20Face-Model-yellow)](https://huggingface.co/CaiYuanhao/PhyGDPO)
-[![Hugging Face](https://img.shields.io/badge/🤗%20Online-Demo-yellow)](https://huggingface.co/spaces/CaiYuanhao/PhyGDPO-Wan)
+[![Hugging Face](https://img.shields.io/badge/🤗%20Online-Demo-yellow)](https://huggingface.co/spaces/CaiYuanhao/PhyGDPO-LTX)
 
 <h3>PhyGDPO: Physics-Aware Groupwise Direct Preference <br> Optimization for Physically Consistent Text-to-Video Generation</h3>
 
@@ -74,7 +74,21 @@ git -C models/pretrained lfs pull --include="LTX2.5-Fast-TI2V-22B/**"
 
 The LTX-2.5 weights are distributed under the LTX‑2.x Community License Agreement. [Model files and license](https://huggingface.co/CaiYuanhao/PhyGDPO/tree/main/LTX2.5-Fast-TI2V-22B)
 
-### 2.2. Inference
+### 2.2. Gradio Demo
+
+From `LTX-2/`, launch the demo in the `phygdpo-ltx` environment and open `http://127.0.0.1:7860`. [Online demo](https://huggingface.co/spaces/CaiYuanhao/PhyGDPO-LTX)
+
+```sh
+python gradio_demo/app.py
+```
+
+Choose Soccer-3, Boxing-1, Motorcycling-2 or Gymnastics-4, or upload a starting frame and enter your own prompt. The demo generates video and stereo audio together on one GPU. The default is 832 × 480, 81 frames at 24 fps and eight denoising steps. On first use, each example downloads its cached inputs from Hugging Face.
+
+<p align="center">
+  <img src="img/gradio_demo.png" alt="LTX-2.5-Fast-22B generating the Soccer-3 example with stereo audio in the local LTX demo" width="900">
+</p>
+
+### 2.3. Inference
 
 Generate the baseline and Step 22 using the same image, prompt, and seed. Both MP4 files include stereo audio. The default is 832 × 480 at 24 fps, with 81 frames and eight denoising steps.
 

@@ -64,10 +64,17 @@ From `DiffSynth-Studio/`, download the Wan base models and our PhyGDPO weights w
 git lfs install
 git clone https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B models/Wan-AI/Wan2.1-T2V-1.3B
 git clone https://huggingface.co/Wan-AI/Wan2.1-T2V-14B models/Wan-AI/Wan2.1-T2V-14B
-git clone https://huggingface.co/CaiYuanhao/PhyGDPO models/pretrained
+GIT_LFS_SKIP_SMUDGE=1 git clone https://huggingface.co/CaiYuanhao/PhyGDPO models/pretrained
+git -C models/pretrained lfs pull --include="Wan2.1-*/**"
 ```
 
-The commands above place the weights in the following folders. For an existing installation, place the new model folder alongside the two T2V folders under `models/pretrained/`.
+Download Wan2.2-Fast-14B separately when you want to run the WAMU v3 image-to-video model.
+
+```sh
+git -C models/pretrained lfs pull --include="Wan2.2-Fast-TI2V-14B_PhyGDPO/**"
+```
+
+The model folders are organized as follows.
 
 ```text
 |--models
@@ -78,20 +85,23 @@ The commands above place the weights in the following folders. For an existing i
     |--Wan2.1-T2V-1.3B_PhyGDPO
     |--Wan2.1-Fast-TI2V-14B_PhyGDPO
     |--Wan2.1-T2V-14B_PhyGDPO
+    |--Wan2.2-Fast-TI2V-14B_PhyGDPO
+      |--base
+      |--step-0008
 ```
 
 ### 2.2. Gradio Demo
 
-Launch the local demo and open `http://127.0.0.1:7860`. Choose Wan-2.1-Fast-14B for image-to-video generation, or one of the two T2V models for text-to-video generation. [Online demo](https://huggingface.co/spaces/CaiYuanhao/PhyGDPO-Wan)
+From `DiffSynth-Studio/`, launch the demo in the `phygdpo` environment and open `http://127.0.0.1:7860`. [Online demo](https://huggingface.co/spaces/CaiYuanhao/PhyGDPO-Wan)
 
 ```sh
 python apps/gradio/phygdpo/app.py
 ```
 
-The demo uses one GPU for all three models. Allow about 24 GB of GPU memory for 832 × 480, 81-frame videos.
+Use Wan2.1-Fast-14B or Wan2.2-Fast-14B with a starting frame, or use Wan2.1-T2V-14B or Wan2.1-1.3B with a text prompt. Select an example to load its prompt and starting frame, or enter your own inputs. The demo runs on one GPU. We tested 832 × 480, 81-frame generation on a 24 GB RTX A5000. The first use of an image-to-video example downloads its cached inputs from Hugging Face.
 
 <p align="center">
-  <img src="img/gradio_demo.png" alt="The PhyGDPO Gradio demo showing the Gymnastics-1 example" width="900">
+  <img src="img/gradio_demo.png" alt="Wan2.2-Fast-14B generating the Boxing-3 example in the local Wan demo" width="900">
 </p>
 
 ### 2.3. Inference

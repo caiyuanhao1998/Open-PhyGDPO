@@ -22,4 +22,5 @@ DiffSynth-Studio/json_file/
 DiffSynth-Studio/models/pretrained/
 LTX-2/.upstream/
 LTX-2/models/
+LTX-2/outputs/gradio/
 *.mp4

@@ -28,7 +28,8 @@ FPS = 24
 
 
 class Decoder:
-    def __init__(self, base, device):
+    def __init__(self, base, device, *, width=WIDTH, height=HEIGHT, frames=FRAMES):
+        self.width, self.height, self.frames = width, height, frames
         audio = base / AUDIO_VAE
         video = base / VIDEO_VAE
         self.audio_decoder = load_audio_vae_decoder(
@@ -43,9 +44,9 @@ class Decoder:
         self.tile = recommended_decode_tiling_config(
             **diffvae_tiling_geometry_from_vae_config(metadata),
             model_bytes=estimate_diffusion_decoder_weight_bytes(str(video)),
-            width=WIDTH,
-            height=HEIGHT,
-            num_frames=FRAMES,
+            width=self.width,
+            height=self.height,
+            num_frames=self.frames,
             mode=DiffVAEMode.CHUNKED_EAGER,
             free_bytes=12 * 2**30,
         )
@@ -64,7 +65,7 @@ class Decoder:
             raise ValueError(
                 "Vocoder did not generate a finite nonzero stereo waveform"
             )
-        target_samples = round(FRAMES / FPS * rate)
+        target_samples = round(self.frames / FPS * rate)
         original_samples = pcm.shape[-1]
         if abs(original_samples - target_samples) > 0.12 * rate:
             raise ValueError(
@@ -87,8 +88,8 @@ class Decoder:
                 astream.layout = "stereo"
                 astream.bit_rate = 192000
                 astream.time_base = Fraction(1, rate)
-                stream.width = WIDTH
-                stream.height = HEIGHT
+                stream.width = self.width
+                stream.height = self.height
                 stream.pix_fmt = "yuv420p"
                 stream.codec_context.thread_count = 2
                 stream.options = {"preset": "veryfast", "crf": "18"}
@@ -146,7 +147,7 @@ class Decoder:
                     or ast.start_time != 0
                 ):
                     raise ValueError("Invalid AAC stream format or starting timestamp")
-                if abs(float(ast.duration * ast.time_base) - FRAMES / FPS) > 1 / FPS:
+                if abs(float(ast.duration * ast.time_base) - self.frames / FPS) > 1 / FPS:
                     raise ValueError("Muxed audio/video durations diverged")
                 rms_sum = 0.0
                 count = 0
@@ -159,17 +160,17 @@ class Decoder:
             with av.open(str(tmp)) as mp4:
                 st = mp4.streams.video[0]
                 if (st.width, st.height, st.average_rate) != (
-                    WIDTH,
-                    HEIGHT,
+                    self.width,
+                    self.height,
                     Fraction(FPS),
                 ):
                     raise ValueError(
                         f"Incorrect exported geometry or frame rate in {tmp}"
                     )
                 n = sum(1 for _ in mp4.decode(st))
-            if idx != FRAMES or n != FRAMES:
+            if idx != self.frames or n != self.frames:
                 raise ValueError(
-                    f"Expected {FRAMES} video frames; encoded {idx}, decoded {n}"
+                    f"Expected {self.frames} video frames; encoded {idx}, decoded {n}"
                 )
             os.replace(tmp, path)
         finally:

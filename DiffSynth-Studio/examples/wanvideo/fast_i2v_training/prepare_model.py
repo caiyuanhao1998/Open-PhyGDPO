@@ -26,7 +26,7 @@ def demo_inputs(case_ids=None, verify_only=False):
         path = directory / filename
         if not path.is_file() and not verify_only:
             from huggingface_hub import hf_hub_download
-            path = Path(hf_hub_download("CaiYuanhao/PhyGDPO", filename, repo_type="space",
+            path = Path(hf_hub_download("CaiYuanhao/PhyGDPO-Wan", filename, repo_type="space",
                                        revision=SPACE["revision"], local_dir=directory))
         if not path.is_file() or digest(path) != expected:
             raise ValueError(f"Missing or incorrect Space input: {path}")
