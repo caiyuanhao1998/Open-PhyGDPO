@@ -324,6 +324,8 @@ The released negatives are grouped by generator and seed. The paths in each CSV 
 
 ### 3.2. Train Model
 
+#### (1) Wan2.1
+
 After preparing your training pairs, run the commands to train the models with 8 GPUs on a single node:
 
 ```sh
@@ -343,9 +345,9 @@ For T2V LoRA training, each `step-*.safetensors` is the inference adapter. Keep 
 
 For Wan2.1-T2V-14B, the launcher enables FSDP2 with CPU offload when any of the eight GPUs has less than 40 GiB of VRAM. To resume an offloaded run on larger cards, use `PHYGDPO_TRAIN_CPU_OFFLOAD=1 bash train_14B.sh`.
 
-#### Wan2.2-Fast-14B
+#### (2) Wan2.2
 
-Download the real sports clips and run SFT or online PhyGDPO on eight GPUs.
+Download the real sports clips and train Wan2.2-Fast-14B with SFT or online PhyGDPO on eight GPUs.
 
 ```sh
 python downloads/download_training_data.py fast-14b --positives-only
