@@ -1,5 +1,6 @@
 """Header, model selection and theme shared by the two PhyGDPO Spaces."""
 from base64 import b64encode
+from html import escape
 from pathlib import Path
 
 import gradio as gr
@@ -22,28 +23,14 @@ PROJECT_RESOURCES = (
 )
 
 
-def usage_summary(stats):
-    counts = stats.counts()
-    last_30_days, today = (f"{value:,}" for value in counts) if counts is not None else ("—", "—")
-    note = (
-        "Successful video generations · Pacific Time"
-        if counts is not None
-        else "Success counts are temporarily unavailable"
-    )
-    return (
-        f'<dl aria-label="Successful video generations" title="{note}">'
-        f"<div><dt>Last 30 days</dt><dd>{last_30_days}</dd></div>"
-        f"<div><dt>Today</dt><dd>{today}</dd></div></dl>"
-    )
-
-
-def resource_badges():
+def resource_badges(online_demo_url):
     directory = Path(__file__).with_name("badges")
+    online_demo = ("online-demo", "Online Demo on Hugging Face", "🤗 Demo", online_demo_url)
     links = []
-    for name, label, short_label, url in PROJECT_RESOURCES:
+    for name, label, short_label, url in (*PROJECT_RESOURCES, online_demo):
         image = b64encode((directory / f"{name}.svg").read_bytes()).decode("ascii")
         links.append(
-            f'<a class="resource-{name}" href="{url}" aria-label="{label}" title="{label}" '
+            f'<a class="resource-{name}" href="{escape(url)}" aria-label="{label}" title="{label}" '
             f'target="_blank" rel="noopener noreferrer">'
             f'<img class="badge-full" src="data:image/svg+xml;base64,{image}" alt="" height="20">'
             f'<span class="badge-short" aria-hidden="true">{short_label}</span></a>'
@@ -51,12 +38,10 @@ def resource_badges():
     return '<nav aria-label="Project resources">' + "".join(links) + "</nav>"
 
 
-def header(stats):
+def header(online_demo_url):
     with gr.Row(elem_id="space-header"):
         gr.Markdown(f"# {TITLE}", elem_id="space-title", min_width=0)
-        usage = gr.HTML(usage_summary(stats), elem_id="usage-panel", padding=False)
-        gr.HTML(resource_badges(), elem_id="project-badges", min_width=0, padding=False)
-    return usage
+        gr.HTML(resource_badges(online_demo_url), elem_id="project-badges", min_width=0, padding=False)
 
 
 def theme():

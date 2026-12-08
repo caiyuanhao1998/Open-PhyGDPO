@@ -187,7 +187,13 @@ def controls(model):
     return inputs, buttons
 
 
-def build(models, output, *, preset_api=None):
+def build(
+    models,
+    output,
+    *,
+    preset_api=None,
+    online_demo_url="https://huggingface.co/spaces/CaiYuanhao/PhyGDPO-Wan",
+):
     output = Path(output).expanduser().resolve()
     output.mkdir(parents=True, exist_ok=True)
     local_state = Path(os.getenv("XDG_STATE_HOME", Path.home() / ".local/state"))
@@ -248,7 +254,7 @@ def build(models, output, *, preset_api=None):
         return predict
 
     with gr.Blocks(title=appearance.TITLE, analytics_enabled=False) as app:
-        usage = appearance.header(stats)
+        appearance.header(online_demo_url)
         active = gr.State(models[0].key)
         busy = gr.State(False)
         with gr.Row(elem_id="model-switch"):
@@ -266,18 +272,16 @@ def build(models, output, *, preset_api=None):
             for m in models[1:]:
                 buttons.append(gr.Button(m.title, size="sm", min_width=0, elem_id="choose-" + m.key))
 
-        panels, outputs, bars, ready, submits, inputs, scene_buttons = [], [], [], [], [], [], []
+        bars, ready, submits, inputs, scene_buttons = [], [], [], [], []
         with gr.Row(elem_id="space-workspace"):
             with gr.Column(min_width=0, elem_classes=["space-pane"], elem_id="input-pane"):
-                for i, m in enumerate(models):
+                for m in models:
                     with gr.Column(
-                        visible=i == 0,
                         min_width=0,
                         elem_classes=["model-controls"],
                         elem_id="text-controls" if m.key == "text13" else m.key + "-controls",
-                    ) as panel:
+                    ):
                         args, choices = controls(m)
-                    panels.append(panel)
                     inputs.append(args)
                     scene_buttons.append(choices)
             with gr.Column(min_width=0, elem_classes=["space-pane"], elem_id="output-pane"):
@@ -293,8 +297,8 @@ def build(models, output, *, preset_api=None):
                 )
                 for i, m in enumerate(models):
                     with gr.Column(
-                        visible=i == 0, scale=0, min_width=0, elem_classes=["output-controls"]
-                    ) as panel:
+                        scale=0, min_width=0, elem_classes=["output-controls"], elem_id=f"output-{m.key}"
+                    ):
                         if m.has_image:
                             with gr.Row(elem_classes=["output-fields"]):
                                 size = gr.Dropdown(
@@ -344,12 +348,10 @@ def build(models, output, *, preset_api=None):
                                 elem_classes=["generate-video"],
                             )
                         )
-                    outputs.append(panel)
-            for i, m in enumerate(models):
+            for m in models:
                 bars.append(
                     gr.HTML(
                         "",
-                        visible=i == 0,
                         elem_id="warmup-" + m.key,
                         elem_classes=["warmup-slot"],
                         min_width=0,
@@ -359,17 +361,13 @@ def build(models, output, *, preset_api=None):
 
         def switch(key, previous):
             if key == previous:
-                return (gr.skip(),) * (3 + 4 * len(models))
-            visible = [gr.update(visible=m.key == key) for m in models]
+                return (gr.skip(),) * (3 + len(models))
             height = "clamp(190px, 36vw, 340px)" if key.startswith("text") else appearance.PREVIEW_HEIGHT
             return (
                 key,
                 gr.update(value=None, height=height),
                 gr.update(value="", visible=key not in ("ltx25", "text13")),
                 *(gr.update(variant="primary" if m.key == key else "secondary") for m in models),
-                *visible,
-                *visible,
-                *visible,
             )
 
         def unlock(ok, frame, generating):
@@ -386,7 +384,7 @@ def build(models, output, *, preset_api=None):
             btn.click(
                 partial(switch, m.key),
                 active,
-                [active, video, summary, *buttons, *panels, *outputs, *bars],
+                [active, video, summary, *buttons],
                 queue=False,
                 show_progress="hidden",
                 api_visibility="private",
@@ -435,13 +433,6 @@ def build(models, output, *, preset_api=None):
                     show_progress="hidden",
                     api_visibility="private",
                 )
-            result.success(
-                partial(appearance.usage_summary, stats),
-                outputs=usage,
-                queue=False,
-                show_progress="hidden",
-                api_visibility="private",
-            )
 
         if preset_api:
             model, original_labels = preset_api
@@ -471,14 +462,6 @@ def build(models, output, *, preset_api=None):
                 concurrency_limit=1,
             )
 
-        gr.on(
-            [app.load, gr.Timer(30).tick],
-            partial(appearance.usage_summary, stats),
-            outputs=usage,
-            queue=False,
-            show_progress="hidden",
-            api_visibility="private",
-        )
     return app
 
 
@@ -487,6 +470,7 @@ def launch(app, models, output):
     app.queue(default_concurrency_limit=1).launch(
         theme=appearance.theme(),
         css_paths=Path(__file__).with_name("style.css"),
+        js=Path(__file__).with_name("fit_viewport.js").read_text(encoding="utf-8"),
         allowed_paths=[str(Path(output).resolve()), *sorted(files)],
         footer_links=[],
         share=False,

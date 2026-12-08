@@ -85,7 +85,7 @@ python gradio_demo/app.py
 Choose Soccer-3, Boxing-1, Motorcycling-2 or Gymnastics-4, or upload a starting frame and enter your own prompt. The demo generates video and stereo audio together on one GPU. The default is 832 × 480, 81 frames at 24 fps and eight denoising steps. On first use, each example downloads its cached inputs from Hugging Face.
 
 <p align="center">
-  <img src="img/gradio_demo.png" alt="LTX-2.5-Fast-22B generating the Soccer-3 example with stereo audio in the local LTX demo" width="900">
+  <img src="img/gradio_demo.png" alt="LTX-2.5-Fast-22B Soccer-3 example with its starting frame and generated video in the local LTX demo" width="900">
 </p>
 
 ### 2.3. Inference

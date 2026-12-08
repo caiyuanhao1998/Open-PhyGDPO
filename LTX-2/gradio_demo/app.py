@@ -40,7 +40,7 @@ MODEL = Model(
     1,
     16,
 )
-demo = build([MODEL], OUTPUT)
+demo = build([MODEL], OUTPUT, online_demo_url="https://huggingface.co/spaces/CaiYuanhao/PhyGDPO-LTX")
 
 if __name__ == "__main__":
     launch(demo, [MODEL], OUTPUT)

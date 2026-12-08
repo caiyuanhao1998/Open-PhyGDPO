@@ -101,7 +101,7 @@ python apps/gradio/phygdpo/app.py
 Use Wan2.1-Fast-14B or Wan2.2-Fast-14B with a starting frame, or use Wan2.1-T2V-14B or Wan2.1-1.3B with a text prompt. Select an example to load its prompt and starting frame, or enter your own inputs. The demo runs on one GPU. We tested 832 × 480, 81-frame generation on a 24 GB RTX A5000. The first use of an image-to-video example downloads its cached inputs from Hugging Face.
 
 <p align="center">
-  <img src="img/gradio_demo.png" alt="Wan2.2-Fast-14B generating the Boxing-3 example in the local Wan demo" width="900">
+  <img src="img/gradio_demo.png" alt="Wan2.1-Fast-14B Gymnastics-1 example with its starting frame and generated video in the local Wan demo" width="900">
 </p>
 
 ### 2.3. Inference
