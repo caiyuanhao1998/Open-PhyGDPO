@@ -13,7 +13,6 @@ import json
 import pathlib
 import subprocess
 import tempfile
-import shutil
 import os
 import textwrap
 from typing import List
@@ -33,7 +32,8 @@ ap.add_argument("--prompts_json", required=True,
                 help="JSON list: each item is a dict with 'vid', 'original', etc.")
 ap.add_argument("--model_dir", default="Qwen/Qwen2.5-VL-72B-Instruct")
 ap.add_argument("--out", default="Qwen2.5_VL_verification.jsonl")
-ap.add_argument("--num_frames", type=int, default=4)
+ap.add_argument("--num_frames", type=int, default=4,
+                help="Sample evenly across the video (maximum 4 frames)")
 ap.add_argument("--height", type=int, default=360)
 ap.add_argument("--width", type=int, default=640)
 ap.add_argument("--tp", type=int, default=8)
@@ -44,6 +44,8 @@ ap.add_argument("--physics_score_threshold", type=float, default=0.7)
 ap.add_argument("--bias", type=int, default=0)
 ap.add_argument("--output_folder", default="processed_json")
 args = ap.parse_args()
+if args.num_frames < 1:
+    ap.error("--num_frames must be positive")
 args.frames = min(args.num_frames, 4)
 
 print(f"Processing {args.prompts_json}")
@@ -74,20 +76,35 @@ prompts_list = prompts_list[bias:]
 
 
 def sample_frames(mp4: str, n: int, h: int, w: int) -> List[np.ndarray]:
-    tmp = tempfile.mkdtemp()
-    try:
+    """Sample by decoded frame index, including both ends when n >= 2."""
+    # VidGen MP4 headers can include frames outside the playable clip.
+    count = subprocess.check_output([
+        "ffprobe", "-v", "error", "-select_streams", "v:0", "-count_frames",
+        "-show_entries", "stream=nb_read_frames", "-of", "csv=p=0", mp4,
+    ], text=True).strip()
+    if not count.isdigit() or int(count) == 0:
+        raise ValueError(f"No decodable video frames in {mp4}")
+
+    total = int(count)
+    indices = np.linspace(0, total - 1, min(n, total), dtype=int)
+    select = "+".join(f"eq(n\\,{i})" for i in indices)
+    with tempfile.TemporaryDirectory() as tmp:
         out = f"{tmp}/f_%03d.jpg"
         cmd = [
-            "ffmpeg", "-i", mp4,
-            "-vf", f"select='not(mod(n\\,{max(1,n)}))',scale={w}:{h}",
-            "-vframes", str(n),
+            "ffmpeg", "-i", mp4, "-map", "0:v:0",
+            "-vf", f"select='{select}',scale={w}:{h}",
+            "-fps_mode", "passthrough", "-vframes", str(len(indices)),
             out, "-hide_banner", "-loglevel", "error"
         ]
         subprocess.run(cmd, check=True)
         imgs = [np.array(Image.open(p).convert("RGB"))
                 for p in sorted(pathlib.Path(tmp).glob("*.jpg"))]
-    finally:
-        shutil.rmtree(tmp)
+
+    if len(imgs) != len(indices):
+        raise ValueError(f"Expected {len(indices)} frames from {mp4}, got {len(imgs)}")
+    # Only repeat frames when the clip is shorter than the requested sample.
+    if total < n:
+        return [imgs[round(i)] for i in np.linspace(0, total - 1, n)]
     return imgs
 
 
