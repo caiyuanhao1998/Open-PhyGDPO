@@ -4,9 +4,19 @@
 (
   set -euo pipefail
   script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-  video_root=${VIDEOPHY_VIDEO_ROOT:-"$script_dir/../../DPO_data/Wan14B"}
+  repo_root=$(cd -- "$script_dir/../../.." && pwd)
+  data_dir=${PHYGDPO_DATA_DIR:-"$repo_root/DiffSynth-Studio/data"}
+
+  # Match the legacy data layout fallback in launch_t2v.py and train_14B.sh.
+  if [[ -z "${PHYGDPO_DATA_DIR:-}" && ! -d "$data_dir" &&
+        -d "$repo_root/PhyAugPipe/T2V_data/VIDGEN-1M_unzip" ]]; then
+    data_dir="$repo_root/PhyAugPipe"
+  fi
+
+  video_root=${VIDEOPHY_VIDEO_ROOT:-"$data_dir/DPO_data/Wan14B"}
   score_root=${VIDEOPHY_SCORE_ROOT:-"$script_dir/../evaluated_score"}
   checkpoint=${VIDEOPHY_CHECKPOINT:-"$script_dir/../../models/videophy_2_auto"}
+  printf 'Video directory: %s\n' "$video_root"
 
   score_seed() (
     seed=$1
