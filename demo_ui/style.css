@@ -60,8 +60,8 @@
     #project-badges .resource-arxiv .badge-short { background: #176987; }
     #project-badges .resource-project .badge-short { background: #497612; }
     #project-badges :is(.resource-data, .resource-model, .resource-online-demo) .badge-short { background: #ffe697; color: #483700; }
-    #project-badges .resource-zhihu { width: 33px; overflow: hidden; }
-    #project-badges .resource-zhihu .badge-full { display: block; flex: none; max-width: none; width: 66px; height: 20px; }
+    #project-badges .resource-zhihu { width: 50px; overflow: hidden; }
+    #project-badges .resource-zhihu img.badge-full { display: block; flex: none; max-width: none; max-height: none; width: auto; height: 20px; }
     #project-badges .resource-zhihu .badge-short { display: none; }
 }
 @media (max-width: 540px) {
@@ -72,8 +72,8 @@
 @media (max-width: 390px) {
     #project-badges nav { gap: .5px; }
     #project-badges .badge-short { padding-inline: 1px; font-size: clamp(9px, 3cqi, 10px); }
-    #project-badges .resource-zhihu { width: 30px; }
-    #project-badges .resource-zhihu .badge-full { width: 60px; height: auto; }
+    #project-badges .resource-zhihu { width: 45px; }
+    #project-badges .resource-zhihu img.badge-full { height: 18px; }
 }
 
 #space-workspace {
