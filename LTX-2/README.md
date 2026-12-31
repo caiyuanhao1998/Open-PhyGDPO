@@ -8,9 +8,10 @@
 [![Zhihu](../demo_ui/badges/zhihu.svg)](https://zhuanlan.zhihu.com/p/2060200098131350370)
 [![arXiv](https://img.shields.io/badge/paper-arxiv-179bd3)](https://arxiv.org/abs/2512.24551)
 [![project](https://img.shields.io/badge/project-page-green)](https://caiyuanhao1998.github.io/project/PhyGDPO/)
-[![Hugging Face](https://img.shields.io/badge/🤗%20Hugging%20Face-Data-yellow)](https://huggingface.co/datasets/CaiYuanhao/PhyGDPO)
-[![Hugging Face](https://img.shields.io/badge/🤗%20Hugging%20Face-Model-yellow)](https://huggingface.co/CaiYuanhao/PhyGDPO)
-[![Hugging Face](https://img.shields.io/badge/🤗%20Online-Demo-yellow)](https://huggingface.co/spaces/CaiYuanhao/PhyGDPO-LTX)
+[![Hugging Face](https://img.shields.io/badge/🤗%20HF-Train_Data-yellow)](https://huggingface.co/datasets/CaiYuanhao/PhyGDPO)
+[![Hugging Face](https://img.shields.io/badge/🤗%20HF-Test_Data-yellow)](https://huggingface.co/datasets/CaiYuanhao/PhyGDPO-Bench)
+[![Hugging Face](https://img.shields.io/badge/🤗%20HF-Model-yellow)](https://huggingface.co/CaiYuanhao/PhyGDPO)
+[![Hugging Face](https://img.shields.io/badge/🤗%20Online-Demo-yellow)](https://huggingface.co/spaces/CaiYuanhao/PhyGDPO-Wan)
 
 <h3>PhyGDPO: Physics-Aware Groupwise Direct Preference <br> Optimization for Physically Consistent Text-to-Video Generation</h3>
 
