@@ -1,0 +1,10 @@
+{
+  "id": "016",
+  "dataset": "OpenVE-Bench",
+  "source": "videos/0281_local_add_Overlay_an_animated.mp4",
+  "source_sha256": "1730903d8855ac2b5170b56f07bcae9e7418ada56d2c6b294c94254d054e2fc8",
+  "width": 1280,
+  "height": 704,
+  "frames": 81,
+  "prompt": "Overlay an animated pair of reading glasses onto the open book near the bottom right corner of the right page. The glasses must be perfectly tracked to the book's surface as the camera subtly moves. The reflections on the lenses should dynamically adapt to the flickering candlelight. All other parts of the video must remain unchanged."
+}

@@ -1,12 +1,13 @@
 """Scene metadata shared with the published sports evaluation."""
 from dataclasses import dataclass
-import json
+from functools import cached_property
 from pathlib import Path
-
-from PIL import Image, ImageChops
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-EVALUATION = ROOT / "DiffSynth-Studio/examples/wanvideo/fast_i2v_training/evaluation"
+sys.path.append(str(ROOT / "DiffSynth-Studio/examples/wanvideo/fast_i2v_training"))
+from phygdpo_bench import CASES, frame_path, matches_frame
+
 RESOLUTIONS = {
     "832 × 480": (832, 480),
     "512 × 288": (512, 288),
@@ -22,32 +23,29 @@ class Scene:
     label: str
     prompt: str
     seed: int
-    image: Path | None = None
+    case_id: str | None = None
+
+    @cached_property
+    def image(self):
+        return frame_path(self.case_id) if self.case_id is not None else None
 
 
 def image_scenes(labels):
-    plan = json.loads((EVALUATION / "scenes.json").read_text())["scenes"]
-    by_id = {row["case_id"]: row for row in plan}
-    result = {}
-    for key, label in labels.items():
-        row = by_id[key]
-        result[key] = Scene(label, row["prompt"], row["seed"], EVALUATION / row["image"])
-    return result
+    return {
+        key: Scene(label, CASES[key]["prompt"], CASES[key]["seed"], key)
+        for key, label in labels.items()
+    }
 
 
 def match_scene(scenes, prompt, image):
     for key, scene in scenes.items():
         if scene.prompt != prompt:
             continue
-        if scene.image is None and image is None:
+        if scene.case_id is None:
+            if image is None:
+                return key
+        elif image is not None and matches_frame(scene.case_id, image):
             return key
-        if image is not None and scene.image is not None:
-            with Image.open(scene.image) as source:
-                if (
-                    image.size == source.size
-                    and ImageChops.difference(image, source.convert("RGB")).getbbox() is None
-                ):
-                    return key
     return None
 
 

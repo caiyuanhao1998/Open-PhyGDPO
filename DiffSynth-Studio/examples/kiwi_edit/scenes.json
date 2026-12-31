@@ -1,0 +1,98 @@
+{
+  "r2-31": {
+    "label": "🐦 Remove bird",
+    "dataset": "OpenVE-Bench",
+    "source": "videos/0239_local_remove_Remove_the_small_bir.mp4",
+    "source_sha256": "f62b27b0bbb124156da40f5414c8b1493dd47d6b576334d134f96d82898ecd66",
+    "width": 1280,
+    "height": 704,
+    "frames": 81,
+    "prompt": "Remove the small bird with a vibrant orange crown, soft muted gray body, green and blue feather mix with brown hints, short pointed beak, tilting head, alert expressive eyes, slender delicate legs with sharp claws, and poised balanced stance (occasionally shifting weight) from the entire video sequence. The background must be reconstructed with temporal consistency, and all other video content must remain unchanged."
+  },
+  "r2-37": {
+    "label": "🎒 Backpack",
+    "dataset": "OpenVE-Bench",
+    "source": "videos/0290_local_add_Overlay_an_animated.mp4",
+    "source_sha256": "f4401fe269cb869a1ddb39ac2ee762c97342cb2527e10f41ce7734e94792f08d",
+    "width": 1280,
+    "height": 704,
+    "frames": 81,
+    "prompt": "Overlay an animated small dark green backpack onto the person's back, ensuring it is perfectly tracked to their movements. The backpack should sway subtly as the person walks, with lighting and shadows dynamically adapting to the forest environment. All other parts of the video must remain unchanged."
+  },
+  "r4-28": {
+    "label": "🚆 Watercolor",
+    "dataset": "OpenVE-Bench",
+    "source": "videos/0037_global_style_Apply_the_Watercolor.mp4",
+    "source_sha256": "50be3c9d48d68e5be07b4b8b87e6cdd297825ae7e6559ed37d37deb55bf6221b",
+    "width": 1280,
+    "height": 704,
+    "frames": 81,
+    "prompt": "Apply the Watercolor animation style to this video, ensuring seamless frame-by-frame consistency. The final output should exhibit the characteristic softness of watercolor, with gentle color gradients and subtle, ethereal blending across all frames, while perfectly maintaining the original motion, character actions, camera movements, and narrative flow—no flickering or jarring style changes allowed."
+  },
+  "r2-34": {
+    "label": "🛡️ Knight",
+    "dataset": "RefVIE-Bench",
+    "source": "source_videos/0023_global_style_Apply_the_Gongbi_ani.mp4",
+    "source_sha256": "a49bc4d3b1e9e6e665823659dd401674d6e394c8b45115a777d0293909c28376",
+    "reference": "ref_images/subjects/115_char_low_poly_knight_1328_1328_1.png",
+    "reference_sha256": "8d9b7aaca83bc2c73719f699e10bef03d4f077a0e457190b917e26e375681387",
+    "width": 704,
+    "height": 1280,
+    "frames": 81,
+    "prompt": "Replace the man with a low-poly 3D model of a medieval knight. The character is composed entirely of sharp, faceted geometric triangles. Flat lighting, vibrant colors (blue tunic, silver armor). All other parts of the video must remain unchanged."
+  },
+  "r1-04": {
+    "label": "🎾 Tennis park",
+    "dataset": "RefVIE-Bench",
+    "source": "source_videos/tennis-vest.mp4",
+    "source_sha256": "1f1c76fb667761902eed0967699803b199fd5b8719688dbdfce4ce3c9a3fbbbd",
+    "reference": "ref_images/background/20_2d_vector_park_landscape_1664_928_0.png",
+    "reference_sha256": "e9ce96c20a7de4ce871d5ed56b6bf17b53f4b8ae48aa0c348f811639ef5ee5c3",
+    "width": 1280,
+    "height": 704,
+    "frames": 73,
+    "prompt": "Replace the background with a stylized vector art city park, featuring geometric green trees, manicured lawns, and flat-style skyscrapers under a clear blue sky, ensuring it appears in the same position and pose within the video scene."
+  },
+  "r3-30": {
+    "label": "🍂 Golden tree",
+    "dataset": "OpenVE-Bench",
+    "source": "videos/0104_local_change_Replace_the_tree_wit.mp4",
+    "source_sha256": "aa9d4768bc97d439e98a944c80d477851c076d06d90900f9bb55cc249d6bfaae",
+    "width": 1280,
+    "height": 704,
+    "frames": 81,
+    "prompt": "Replace the tree with a golden-leaved tree that shimmers softly, ensuring it maintains the same position and pose within the video scene."
+  },
+  "r2-15": {
+    "label": "❄️ Frozen lake",
+    "dataset": "OpenVE-Bench",
+    "source": "videos/0137_background_change_Replace_the_backgrou.mp4",
+    "source_sha256": "88054fb3d1f2b6ed0825c331711d264a967c0aae5902db792d993dbaf0341f98",
+    "width": 1280,
+    "height": 704,
+    "frames": 69,
+    "prompt": "Replace the background with a dynamic winter scene where snowflakes fall gently, tree branches sway slightly under the weight of snow, and the frozen lake reflects soft winter sunlight. The atmosphere is crisp and clear. The person and vehicle remain perfectly still."
+  },
+  "r2-08": {
+    "label": "🏜️ Pyramids",
+    "dataset": "RefVIE-Bench",
+    "source": "source_videos/walking.mp4",
+    "source_sha256": "8e068d467f909043a92ca4ef86f90fa1b1713b0de1553d9807d9466456f53746",
+    "reference": "ref_images/background/bg_07_1664_928_0.png",
+    "reference_sha256": "952dbf9d39ce817c9c94e7ae013c82eb18cde083dced2c6314436699ca1a772a",
+    "width": 1280,
+    "height": 704,
+    "frames": 69,
+    "prompt": "Replace the background with the Pyramids of Giza, ancient triangular monuments standing in the desert sand, ensuring it appears in the same position and pose within the video scene."
+  },
+  "r3-18": {
+    "label": "🎨 Art portrait",
+    "dataset": "OpenVE-Bench",
+    "source": "videos/0000_global_style_Apply_the_Impression.mp4",
+    "source_sha256": "194c911747a9c2e0f9414ac2658b6f703dcd2daa1e0bd21704bef19e1c972948",
+    "width": 1280,
+    "height": 704,
+    "frames": 81,
+    "prompt": "Apply the Impressionist aesthetic to this video, ensuring seamless temporal consistency across all frames. The result should emulate the fluid brushstroke techniques and atmospheric focus of 19th-century Impressionist art, with each frame retaining the original motion, character actions, and camera movements. Preserve the dynamic interplay of light and shadow while keeping the video's narrative flow and structural coherence intact."
+  }
+}

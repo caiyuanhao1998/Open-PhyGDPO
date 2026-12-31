@@ -9,7 +9,8 @@ from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 
-from prepare_model import ADAPTER, ADAPTER_HASH, FOLDER, demo_inputs, verify_base
+from phygdpo_bench import demo_inputs
+from prepare_model import ADAPTER, ADAPTER_HASH, FOLDER, verify_base
 from presets import PLAN, SPACE, TEMPLATES, matching_template
 from run import launch
 from settings import DATA, FPS, GPUS, MODEL, ROOT, digest, positive_manifest, read_csv
@@ -153,10 +154,22 @@ def main():
     else:
         media = args.output.resolve().parent
     if preset:
-        assets = demo_inputs([preset])
-        scenes[0].update(conditioning=str(assets[preset]), noise=str(assets["seed-0"]),
-                         conditioning_sha256=SPACE["scenes"][preset]["conditioning_sha256"],
-                         noise_sha256=SPACE["noise_sha256"])
+        try:
+            assets = demo_inputs([preset])
+        except (OSError, RuntimeError) as exc:
+            # The Hub can be offline or unavailable. Keep checksum failures visible.
+            print(f"Preset {preset} unavailable ({type(exc).__name__}). Using local encoding.", flush=True)
+            preset = None
+    if preset:
+        print(f"Using precomputed conditioning for {preset} and seed-0 noise.", flush=True)
+        scenes[0].update(
+            conditioning=str(assets[preset]),
+            noise=str(assets["seed-0"]),
+            conditioning_sha256=SPACE["scenes"][preset]["conditioning_sha256"],
+            noise_sha256=SPACE["noise_sha256"],
+        )
+    elif args.mode == "video":
+        print("Encoding the prompt and starting frame locally.", flush=True)
     media.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=".fast-i2v-", dir=media) as work:
         jobs = Path(work) / "jobs.json"

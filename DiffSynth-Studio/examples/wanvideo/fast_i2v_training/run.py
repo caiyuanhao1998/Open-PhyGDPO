@@ -9,12 +9,12 @@ import sys
 
 from settings import (
     BATCH,
-    DPO,
+    DPO_CHECKPOINTS,
     DPO_SAVE_EVERY,
     GPUS,
     INIT_ADAPTER,
     SAVE_EVERY,
-    SFT,
+    SFT_CHECKPOINTS,
     SAMPLES,
     TRAIN_DIR,
     UPDATES,
@@ -44,7 +44,8 @@ def launch(worker, *args):
 
 
 def checkpoint_path(stage, step):
-    return (SFT if stage == "sft" else DPO) / "checkpoints" / f"step-{step:04d}"
+    root = SFT_CHECKPOINTS if stage == "sft" else DPO_CHECKPOINTS
+    return root / f"step-{step:04d}"
 
 
 def run(args, boundaries):

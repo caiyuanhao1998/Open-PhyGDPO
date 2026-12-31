@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="38" role="img" aria-labelledby="title">
+  <title id="title">Wan2.1-Fast-14B | PhyGDPO · Wan2.1-Fast-14B</title>
+  <style>
+    text { font: 600 clamp(13px, 2.6vw, 16px) -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #24292f; text-anchor: middle; }
+    .small { display: none; }
+    @media (prefers-color-scheme: dark) { text { fill: #e6edf3; } }
+    @media (max-width: 595px) {
+      text { font-size: clamp(10px, 3.5vw, 14px); }
+      .wide { display: none; }
+      .small { display: inline; }
+    }
+  </style>
+  <g class="wide">
+    <text x="25%" y="23">Wan2.1-Fast-14B</text>
+    <text x="75%" y="23">PhyGDPO · Wan2.1-Fast-14B</text>
+  </g>
+  <g class="small">
+    <text x="25%" y="21">Wan2.1-Fast-14B</text>
+    <text x="75%" y="14">PhyGDPO ·</text>
+    <text x="75%" y="30">Wan2.1-Fast-14B</text>
+  </g>
+</svg>

@@ -380,7 +380,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "profile", choices=(*PROFILES, "fast-dpo"), metavar="{" + ",".join(PROFILES) + "}",
-        help="Choose a training profile, or all-positives for all three models",
+        help="Choose one profile or use all-positives to prepare all three positive datasets at once",
     )
     parser.add_argument(
         "--out",

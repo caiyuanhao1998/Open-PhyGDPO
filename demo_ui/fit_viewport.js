@@ -18,7 +18,9 @@
             scheduled = false;
             if (!visibleHeight || document.fullscreenElement || (window.visualViewport?.scale || 1) > 1.01) return;
             const width = shell.clientWidth;
-            const measure = () => content.getBoundingClientRect().height;
+            // Apply the page scale on top of the viewport fit.
+            const pageScale = Number(getComputedStyle(main).getPropertyValue("--demo-scale")) || 1;
+            const measure = () => content.getBoundingClientRect().height / pageScale;
             if (lastWidth === width && lastHeight === visibleHeight && Math.abs(measure() - lastContent) < 0.5) return;
             lastWidth = width;
             lastHeight = visibleHeight;
@@ -27,17 +29,17 @@
             const style = getComputedStyle(shell);
             // Gradio also reserves space below its content when reporting the embed height to the Hub.
             const budget = visibleHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - 32;
-            main.style.zoom = "1";
+            main.style.zoom = String(pageScale);
             if (budget > 0 && measure() > budget) {
                 // Wrapping changes at each scale. Keep the largest scale that actually fits.
                 let low = 0.2, high = 1;
                 for (let i = 0; i < 7; i++) {
                     const scale = (low + high) / 2;
-                    main.style.zoom = String(scale);
+                    main.style.zoom = String(pageScale * scale);
                     if (measure() <= budget) low = scale;
                     else high = scale;
                 }
-                main.style.zoom = String(low);
+                main.style.zoom = String(pageScale * low);
             }
             lastContent = measure();
         }

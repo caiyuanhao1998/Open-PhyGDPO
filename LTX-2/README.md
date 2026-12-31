@@ -92,9 +92,12 @@ Choose Soccer-3, Boxing-1, Motorcycling-2 or Gymnastics-4, or upload a starting 
 
 Generate the baseline and Step 22 using the same image, prompt, and seed. Both MP4 files include stereo audio. The default is 832 × 480 at 24 fps, with 81 frames and eight denoising steps.
 
+Fetch the Soccer-3 starting frame from [PhyGDPO-Bench](https://huggingface.co/datasets/CaiYuanhao/PhyGDPO-Bench). The helper verifies the image and prints its path in the Hugging Face cache.
+
 ```sh
+frame=$(python ../DiffSynth-Studio/examples/wanvideo/fast_i2v_training/phygdpo_bench.py --case soccer-p3)
 torchrun --standalone --nproc_per_node=8 inference.py \
-  --image ../DiffSynth-Studio/examples/wanvideo/fast_i2v_training/evaluation/inputs/soccer-p3.png \
+  --image "$frame" \
   --prompt "On a grass practice pitch, a player steps into a penalty kick. The goalkeeper pushes off, dives across the goal, and blocks the ball." \
   --seed 0 --adapter models/pretrained/LTX2.5-Fast-TI2V-22B/step-0022/pytorch_lora_weights.safetensors \
   --baseline-output outputs/soccer_ltx25_base.mp4 --output outputs/soccer_ltx25_step22.mp4

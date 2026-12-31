@@ -30,6 +30,7 @@ from settings import (
     HEIGHT,
     MODEL,
     SFT as RUN,
+    SFT_CHECKPOINTS as CHECKPOINTS,
     SAMPLES,
     SAVE_EVERY,
     SEED,
@@ -47,7 +48,6 @@ LORA_RANK = 32
 LEARNING_RATE = 1e-5
 BATCH_SIZE = GPUS * ACCUMULATION
 NUM_UPDATES = math.ceil(SAMPLES / BATCH_SIZE)
-CHECKPOINTS = RUN / "checkpoints"
 STEP_LOG = RUN / "logs/metrics.jsonl"
 PROJECTIONS = (
     "attn1.to_q",

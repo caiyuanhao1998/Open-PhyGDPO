@@ -1,6 +1,6 @@
 # 按训练清单下载数据
 
-在 `DiffSynth-Studio/` 下运行以下命令。下载工具使用 Python 3.10+ 和 `requests`，按所选模型的清单从压缩包中提取训练视频。三个模型默认共用 `data/`，校验通过的正视频会复用。使用其他目录时，下载、生成负例和训练均可通过 `PHYGDPO_DATA_DIR` 指定数据根目录。
+在 `DiffSynth-Studio/` 下运行以下命令。下载工具使用 Python 3.10+ 和 `requests`，按所选模型的清单从压缩包中提取训练视频。四个模型默认共用 `data/`，校验通过的正视频会复用。使用其他目录时，下载、生成负例和训练均可通过 `PHYGDPO_DATA_DIR` 指定数据根目录。
 
 ```sh
 python downloads/download_training_data.py fast-14b --plan
@@ -12,28 +12,26 @@ python downloads/download_training_data.py fast-14b --verify-only
 
 ## 一键下载训练正例
 
-在 `DiffSynth-Studio/` 下运行一次，即可准备三个模型需要的真实正例和 caption。共享文件按视频 ID 去重，两个 T2V 模型各自生成 `prompts.json`，Wan-2.1-Fast-14B 生成带 caption 的 `positives.csv`。
+以下命令一次准备四个模型的正例和 caption。它等价于下方三条分模型命令，任选一种方式即可。两个 T2V 模型各自生成 `prompts.json`，两个 Fast 模型共用一份 `positives.csv`。
 
 ```sh
 python downloads/download_training_data.py all-positives
 ```
 
-准备好正例后，可自行生成负例，也可为所选模型运行带 `--negatives-only` 的下载命令，补齐已发布的负例和训练清单。[负例生成与下载命令](../README.md#31-prepare-data)
-
-只需单个模型的正例时，任选下列一条命令。
+只训练一个模型时，选择对应的命令。
 
 ```sh
 # Wan2.1-T2V-1.3B
-python downloads/download_training_data.py original-1.3b --positives-only
+python downloads/download_training_data.py original-1.3b --positives-only --unscored
 
-# Wan-2.1-Fast-14B
+# Wan2.1-Fast-14B and Wan2.2-Fast-14B
 python downloads/download_training_data.py fast-14b --positives-only
 
 # Wan2.1-T2V-14B
-python downloads/download_training_data.py original-14b --positives-only
+python downloads/download_training_data.py original-14b --positives-only --unscored
 ```
 
-正视频写入 `data/T2V_data/VIDGEN-1M_unzip/`。例如，原版 14B 的清单保存在 `data/manifests/original-14b-positives-only/positives.csv`，其中的媒体路径相对于数据根目录。为原版 T2V 生成负例时，在正例命令末尾加上 `--unscored` 即可同时下载 caption 并生成 `prompts.json`。[生成负例](../README.md#31-prepare-data)
+正视频写入 `data/T2V_data/VIDGEN-1M_unzip/`。例如，Wan2.1-T2V-14B 的清单和 caption 保存在 `data/manifests/original-14b-positives-only-unscored/`。Wan2.1 模型还需[生成或下载负例](../README.md#31-prepare-data)。Wan2.2-Fast-14B 在训练时在线生成负例。
 
 ## 清单与抽样
 

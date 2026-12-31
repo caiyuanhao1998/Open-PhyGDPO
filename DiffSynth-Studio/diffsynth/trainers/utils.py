@@ -1868,8 +1868,9 @@ class ModelLogger_Steps_Resume:
     ----------
     output_path : str
         目录下会生成：
-            ├─ step-0000100.safetensors         # 仅可训练权重
-            └─ state-step-0000100/              # optimizer / scheduler / RNG
+            └─ step-0000500/
+               ├─ step-0000500.safetensors     # 仅可训练权重
+               └─ state-step-0000500/          # optimizer / scheduler / RNG
     remove_prefix_in_ckpt : Optional[str]
         如果想把参数名前缀（如 'pipe.dit.'）去掉再保存，填这里。
     state_dict_converter : Callable
@@ -1953,9 +1954,7 @@ class ModelLogger_Steps_Resume:
             .export_trainable_state_dict(state_dict, remove_prefix=self.remove_prefix_in_ckpt)
         )
         state_dict = self.state_dict_converter(state_dict)
-        state_dir = Path(self.output_path) / f"state-{tag}"
-        adapter = Path(self.output_path) / f"{tag}.safetensors"
-        with staged_checkpoint(accelerator, adapter, state_dir) as (weights_path, state_path):
+        with staged_checkpoint(accelerator, Path(self.output_path) / tag) as (weights_path, state_path):
             accelerator.save(state_dict, str(weights_path), safe_serialization=True)
             record = {}
             if self.lora_training_state is None:
@@ -2063,11 +2062,13 @@ def _load_latest_checkpoint(accelerator, directories, lora_training_state):
     if accelerator.is_main_process:
         for directory in directories:
             found = []
-            for adapter in directory.glob("step-*.safetensors"):
-                match = re.fullmatch(r"step-(\d+)\.safetensors", adapter.name)
-                if match:
-                    found.append((int(match[1]), adapter))
-            candidates.extend(sorted(found, reverse=True))
+            # Prefer the grouped copy on a tie. Older runs stored both files at the root.
+            for pattern in ("step-*/step-*.safetensors", "step-*.safetensors"):
+                for adapter in directory.glob(pattern):
+                    match = re.fullmatch(r"step-(\d+)\.safetensors", adapter.name)
+                    if match and (adapter.parent == directory or adapter.parent.name == adapter.stem):
+                        found.append((int(match[1]), adapter))
+            candidates.extend(sorted(found, key=lambda item: item[0], reverse=True))
     candidates = broadcast_object_list([candidates])[0]
     last_error = None
     for step, adapter in candidates:
@@ -2207,10 +2208,15 @@ def launch_training_task_steps_resume(
     root = Path(model_logger.output_path)
     # Old microbatch numbers can overlap new optimizer-step filenames. Keep both generations readable.
     migrated = root / "optimizer-steps"
-    state_dir, tag_step = _load_training_state(accelerator, [migrated, root], model_logger.lora_training_state)
+    directories = [migrated, root]
+    if root.name == "phygdpo" and root.parent.name in ("Wan2.1-T2V-1.3B", "Wan2.1-T2V-14B"):
+        # Read an earlier run only if the new output has no usable checkpoint.
+        legacy = root.parent.with_name(root.parent.name + "_PhyGDPO")
+        directories.extend([legacy / "optimizer-steps", legacy])
+    state_dir, tag_step = _load_training_state(accelerator, directories, model_logger.lora_training_state)
     if state_dir is not None:
         cursor.restore(state_dir, tag_step, optimizer, accelerator)
-        if state_dir.parent == migrated or cursor.updates != tag_step:
+        if migrated in state_dir.parents or (root in state_dir.parents and cursor.updates != tag_step):
             migrated.mkdir(exist_ok=True)
             model_logger.output_path = str(migrated)
         # Modern checkpoints record completed microbatches. A legacy shuffle starts at zero.

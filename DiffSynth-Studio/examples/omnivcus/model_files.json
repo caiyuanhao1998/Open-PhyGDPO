@@ -1,0 +1,126 @@
+{
+  "Wan2.1-OmniVCus-Fast-14B/text_encoder/config.json": {
+    "size": 862,
+    "sha256": "9bf71c80ca5f4965ef6f320795978d0cb6c21c9d3ff3a1d05960758f911c846c"
+  },
+  "Wan2.1-OmniVCus-Fast-14B/text_encoder/model-00001-of-00003.safetensors": {
+    "size": 4932775704,
+    "sha256": "29a63add1aec0206db9791f6cf91249520b3dbfa6d14396b2314c856e81fc4b0"
+  },
+  "Wan2.1-OmniVCus-Fast-14B/text_encoder/model-00002-of-00003.safetensors": {
+    "size": 4328777696,
+    "sha256": "d2f623ff25699bae57dc9b36e5512603b011be5103c044a4a8e0b428bfbb2f72"
+  },
+  "Wan2.1-OmniVCus-Fast-14B/text_encoder/model-00003-of-00003.safetensors": {
+    "size": 2100297856,
+    "sha256": "81406df73afa4471f99b26ffe3142c27c360239a8aea4abe701dc32af5e590e6"
+  },
+  "Wan2.1-OmniVCus-Fast-14B/text_encoder/model.safetensors.index.json": {
+    "size": 22512,
+    "sha256": "38c928891160608775c24796a7743475748a1a08496b8bb3603db601346d8e71"
+  },
+  "Wan2.1-OmniVCus-Fast-14B/tokenizer/special_tokens_map.json": {
+    "size": 7079,
+    "sha256": "456b58fd240a06c743a7c2cf8008bec501240d68ebd1fc4018ea569505fea270"
+  },
+  "Wan2.1-OmniVCus-Fast-14B/tokenizer/spiece.model": {
+    "size": 4548313,
+    "sha256": "e3909a67b780650b35cf529ac782ad2b6b26e6d1f849d3fbb6a872905f452458"
+  },
+  "Wan2.1-OmniVCus-Fast-14B/tokenizer/tokenizer.json": {
+    "size": 16837459,
+    "sha256": "20a46ac256746594ed7e1e3ef733b83fbc5a6f0922aa7480eda961743de080ef"
+  },
+  "Wan2.1-OmniVCus-Fast-14B/tokenizer/tokenizer_config.json": {
+    "size": 61786,
+    "sha256": "89bef11d01c80a229079666dd470d536aba87b8eaa00b51cc481ba625be59269"
+  },
+  "Wan2.1-OmniVCus-Fast-14B/vae/config.json": {
+    "size": 971,
+    "sha256": "5e4ac3ff38554df0184560ba88e222d6ed0194479e3238eaf3301c25d76de97c"
+  },
+  "Wan2.1-OmniVCus-Fast-14B/vae/diffusion_pytorch_model.safetensors": {
+    "size": 507591892,
+    "sha256": "d6e524b3fffede1787a74e81b30976dce5400c4439ba64222168e607ed19e793"
+  },
+  "Wan2.2-OmniVCus-Fast-14B-high/config.json": {
+    "size": 605,
+    "sha256": "da21336971b61e9974bc5c9f76abae0329113d789fda22805556ab53c5d9e4cb"
+  },
+  "Wan2.2-OmniVCus-Fast-14B-high/diffusion_pytorch_model-00001-of-00007.safetensors": {
+    "size": 4947754024,
+    "sha256": "70bc82987b3195a367c544a50221905e9c9225a78c3bae7f73ca3ac4176cbeac"
+  },
+  "Wan2.2-OmniVCus-Fast-14B-high/diffusion_pytorch_model-00002-of-00007.safetensors": {
+    "size": 4971978800,
+    "sha256": "d3075e4c6045aa2df9f8f09c76378b539c4ee6316a32ed99e2306bd66dfa8e2a"
+  },
+  "Wan2.2-OmniVCus-Fast-14B-high/diffusion_pytorch_model-00003-of-00007.safetensors": {
+    "size": 4971978912,
+    "sha256": "48029a62710a9d701872b7436b39e72ec263437624df7a41ccca071352655354"
+  },
+  "Wan2.2-OmniVCus-Fast-14B-high/diffusion_pytorch_model-00004-of-00007.safetensors": {
+    "size": 4972020280,
+    "sha256": "317d2f2925f386fcf2922a6fb2f9aec9871551c7f6ecba9d31034fb0c9991af1"
+  },
+  "Wan2.2-OmniVCus-Fast-14B-high/diffusion_pytorch_model-00005-of-00007.safetensors": {
+    "size": 4919539688,
+    "sha256": "12e8d4840bc2e861bee45f8191b70fcd9960fd7a0f544a6affd4cb721e4877b2"
+  },
+  "Wan2.2-OmniVCus-Fast-14B-high/diffusion_pytorch_model-00006-of-00007.safetensors": {
+    "size": 4971937752,
+    "sha256": "aaf52e94d2000d6e9db0250acaf80c14114079b1d0f9c6f7b379dd228452e333"
+  },
+  "Wan2.2-OmniVCus-Fast-14B-high/diffusion_pytorch_model-00007-of-00007.safetensors": {
+    "size": 4920113792,
+    "sha256": "4d0f2e3372c3d8286e904c7320d0c2ed1693c0fada96e60ffa264034e073157b"
+  },
+  "Wan2.2-OmniVCus-Fast-14B-high/diffusion_pytorch_model.safetensors.index.json": {
+    "size": 119173,
+    "sha256": "797f51b5fe36a926e01016e03211f5cc0f140c6339f6899932583127a68ed1c5"
+  },
+  "Wan2.2-OmniVCus-Fast-14B-high/omnivcus_fast_config.json": {
+    "size": 908,
+    "sha256": "2b5b4da873c40e23bb0df163e50f771bb3144e9724e6d15a09469d62866ad8c4"
+  },
+  "Wan2.2-OmniVCus-Fast-14B-low/config.json": {
+    "size": 605,
+    "sha256": "da21336971b61e9974bc5c9f76abae0329113d789fda22805556ab53c5d9e4cb"
+  },
+  "Wan2.2-OmniVCus-Fast-14B-low/diffusion_pytorch_model-00001-of-00007.safetensors": {
+    "size": 4947754024,
+    "sha256": "a97cf68643f261e27b78a919e0d611360bbb8455a5df7cfe4c2fac8b0214a218"
+  },
+  "Wan2.2-OmniVCus-Fast-14B-low/diffusion_pytorch_model-00002-of-00007.safetensors": {
+    "size": 4971978800,
+    "sha256": "41c41e42308d862c437e7f5d8b3da55e1586b2607ee42d0f65501c8fc226f7e8"
+  },
+  "Wan2.2-OmniVCus-Fast-14B-low/diffusion_pytorch_model-00003-of-00007.safetensors": {
+    "size": 4971978912,
+    "sha256": "8abbac861f003701064ae9f93f71bd0660e5c8117479cfc0c5e50b98e87395c3"
+  },
+  "Wan2.2-OmniVCus-Fast-14B-low/diffusion_pytorch_model-00004-of-00007.safetensors": {
+    "size": 4972020280,
+    "sha256": "a7af8052bbcaf931a31eb291f0a87148e5d3d747cb7bd78ca43f323709b2d532"
+  },
+  "Wan2.2-OmniVCus-Fast-14B-low/diffusion_pytorch_model-00005-of-00007.safetensors": {
+    "size": 4919539688,
+    "sha256": "e5bc91176f91e023fa3c2c8b70eec72c7ef1ce137566ab866e4c2f6c86ac2fa1"
+  },
+  "Wan2.2-OmniVCus-Fast-14B-low/diffusion_pytorch_model-00006-of-00007.safetensors": {
+    "size": 4971937752,
+    "sha256": "1e711b7f8f110dc3117edac0d558e53ebab2690b1bf97e162f9f8a9a0dc6ca6c"
+  },
+  "Wan2.2-OmniVCus-Fast-14B-low/diffusion_pytorch_model-00007-of-00007.safetensors": {
+    "size": 4920113792,
+    "sha256": "f82fcd025059ad21199d2834371d69efd7604aa518276fc5ed8a134302e84f8b"
+  },
+  "Wan2.2-OmniVCus-Fast-14B-low/diffusion_pytorch_model.safetensors.index.json": {
+    "size": 119173,
+    "sha256": "797f51b5fe36a926e01016e03211f5cc0f140c6339f6899932583127a68ed1c5"
+  },
+  "Wan2.2-OmniVCus-Fast-14B-low/omnivcus_fast_config.json": {
+    "size": 903,
+    "sha256": "fce4dcdb0aec4afba3e7dbb6b70515cada4ba7af842f5e97ae1bcf277b197743"
+  }
+}

@@ -1,19 +1,18 @@
-"""Run the four local Wan models in the DiffSynth-Studio environment."""
-from collections import deque
-from functools import partial
+"""Unified local PhyGDPO demo for video generation, editing and customization."""
 import json
 import os
-from pathlib import Path
-import re
-import subprocess
 import sys
+from functools import partial
+from pathlib import Path
 
 import gradio as gr
 import torch
 
 HERE = Path(__file__).resolve().parent
 STUDIO = HERE.parents[2]
-sys.path.insert(0, str(STUDIO.parent))
+sys.path[:0] = [str(STUDIO.parent), str(STUDIO), str(HERE)]
+from recipes import environment, extra_models, image_request, require, worker
+
 from demo_ui.interface import Model, build, launch
 from demo_ui.presets import IMAGE_FRAMES, Scene, image_scenes
 
@@ -25,8 +24,12 @@ from model_path import model_directory
 from presets import TEMPLATES
 
 RUN_DIR = Path(os.getenv("PHYGDPO_RUN_DIR", STUDIO / "runs/wan-fast")).expanduser().resolve()
-OUTPUT = Path(
-    os.getenv("PHYGDPO_OUTPUT_DIR", Path(os.getenv("PHYGDPO_RUN_DIR", STUDIO / "runs")) / "gradio/videos")
+OUTPUT = (
+    Path(
+        os.getenv("PHYGDPO_OUTPUT_DIR", Path(os.getenv("PHYGDPO_RUN_DIR", STUDIO / "runs")) / "gradio/videos")
+    )
+    .expanduser()
+    .resolve()
 )
 MODEL22 = STUDIO / "models/pretrained/Wan2.2-Fast-TI2V-14B_PhyGDPO"
 
@@ -59,16 +62,14 @@ def prepare(key, tracker):
     if not torch.cuda.is_available():
         raise RuntimeError("Video generation requires an NVIDIA CUDA GPU.")
     if key == "wan22":
-        from wan22 import prepare as load_wan22
-
         root = Path(os.getenv("PHYGDPO_WAN22_MODEL_DIR", MODEL22)).expanduser().resolve()
-        if not (root / "step-0008/high_noise_lora.safetensors").is_file():
-            raise FileNotFoundError(f"Download the Wan2.2 base and both adapters to {root}.")
-        return load_wan22(root, tracker)
+        for arm in ("high", "low"):
+            require(root / f"step-0008/{arm}_noise_lora.safetensors", f"Download Wan2.2 to {root}.")
+        return root
     if key == "fast21":
         root = model_directory(RUN_DIR)
         if not (root / "fusion.json").is_file() or not any(
-            (p / "epoch-0.safetensors").is_file()
+            (p / "epoch-0.safetensors").is_file() and (p / "epoch-0.safetensors").stat().st_size > 256
             for p in (root, RUN_DIR / "models/hub" / "Wan2.1-Fast-TI2V-14B_PhyGDPO")
         ):
             raise FileNotFoundError(f"Download the Wan2.1-Fast model and adapter to {root}.")
@@ -88,15 +89,9 @@ def prepare(key, tracker):
 
 def generate(key, weights, prompt, image, path, case, seed, width, height, frames, steps, target, progress):
     if key == "wan22":
-        from wan22 import generate as generate_wan22
-
-        return generate_wan22(
-            weights, prompt, image, path, case, seed, width, height, frames, steps, target, progress
-        )
-    env = dict(os.environ, PHYGDPO_WORLD_SIZE="1", PHYGDPO_RUN_DIR=str(RUN_DIR), PYTHONUNBUFFERED="1")
-    env["CUDA_VISIBLE_DEVICES"] = env.get("CUDA_VISIBLE_DEVICES", "0").split(",")[0]
-    for var in ("LOCAL_RANK", "RANK", "LOCAL_WORLD_SIZE", "WORLD_SIZE"):
-        env.pop(var, None)
+        return image_request(weights, prompt, path, case, seed, width, height, frames, steps, target, progress)
+    env = environment()
+    env["PHYGDPO_RUN_DIR"] = str(RUN_DIR)
     env["PYTHONPATH"] = os.pathsep.join(filter(None, (str(STUDIO), env.get("PYTHONPATH"))))
     if key == "fast21":
         env["PHYGDPO_MODEL_DIR"] = str(weights)
@@ -128,30 +123,7 @@ def generate(key, weights, prompt, image, path, case, seed, width, height, frame
             str(frames),
         ]
     )
-    recent = deque(maxlen=10)
-    with subprocess.Popen(
-        [sys.executable, *args],
-        cwd=STUDIO,
-        env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-        errors="replace",
-        bufsize=1,
-    ) as proc:
-        for line in proc.stdout:
-            msg = line.strip()
-            if not msg:
-                continue
-            recent.append(msg)
-            print(msg, flush=True)
-            step = re.search(r"Denoising · step (\d+) of (\d+)", msg)
-            if step:
-                progress(0.06 + 0.82 * (int(step[1]) - 1) / int(step[2]), desc=step.group())
-            elif "Decoding video" in msg:
-                progress(0.93, desc="Decoding video")
-        if proc.wait():
-            raise RuntimeError("Wan generation failed.\n" + "\n".join(recent)[-1200:])
+    worker(sys.executable, args, env, progress)
 
 
 def model(key, name, scenes, api, frames, steps, low, high, note=""):
@@ -171,21 +143,8 @@ def model(key, name, scenes, api, frames, steps, low, high, note=""):
 
 
 ALL_FRAMES = tuple(range(9, 82, 4))
+FAST21_MODEL = model("fast21", "Wan2.1-Fast-14B", FAST_SCENES, "generate_from_frame", ALL_FRAMES, 4, 1, 30)
 MODELS = [
-    model("fast21", "Wan2.1-Fast-14B", FAST_SCENES, "generate_from_frame", ALL_FRAMES, 4, 1, 30),
-    model(
-        "text14",
-        "Wan2.1-T2V-14B",
-        LARGE_SCENES,
-        "generate_video_14b",
-        ALL_FRAMES,
-        50,
-        2,
-        50,
-        "To reproduce the published gymnastics example, use the eight-H100 command in README Section 2.3. "
-        "BF16 rounding can vary across GPU architectures.",
-    ),
-    model("text13", "Wan2.1-1.3B", TEXT_SCENES, "generate_video", ALL_FRAMES, 50, 2, 50),
     model(
         "wan22",
         "Wan2.2-Fast-14B",
@@ -196,15 +155,28 @@ MODELS = [
         4,
         4,
     ),
+    FAST21_MODEL,
+    model("text13", "Wan2.1-1.3B", TEXT_SCENES, "generate_video", ALL_FRAMES, 50, 2, 50),
+    *extra_models(OUTPUT),
 ]
+# Keep the existing T2V-14B API available without an extra model button.
+large_text = model("text14", "Wan2.1-T2V-14B", LARGE_SCENES, "generate_video_14b", ALL_FRAMES, 50, 2, 50)
 demo = build(
-    MODELS, OUTPUT, preset_api=(MODELS[0], {label: row["case_id"] for label, row in TEMPLATES.items()})
+    MODELS,
+    OUTPUT,
+    model_labels={
+        "wan22": "Text and Image to Video Generation",
+        "kiwi": "Video Editing",
+        "omnivcus": "Video Customization",
+    },
+    text_apis=[large_text],
+    preset_api=(FAST21_MODEL, {label: row["case_id"] for label, row in TEMPLATES.items()}),
 )
 
 
 # Keep the original readiness endpoint available to local API clients.
 def prepare_fast_model(model):
-    if model != MODELS[0].title or not torch.cuda.is_available():
+    if model != FAST21_MODEL.title or not torch.cuda.is_available():
         return False
     try:
         prepare("fast21", None)
@@ -214,7 +186,7 @@ def prepare_fast_model(model):
 
 
 with demo:
-    legacy_model = gr.Dropdown([m.title for m in MODELS], value=MODELS[0].title, visible=False)
+    legacy_model = gr.Dropdown([m.title for m in MODELS], value=FAST21_MODEL.title, visible=False)
     legacy_ready = gr.Checkbox(visible=False)
     gr.on(
         [],

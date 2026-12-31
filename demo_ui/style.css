@@ -9,6 +9,13 @@
 
 .gradio-container > .main.app { max-width: none; padding: 0; }
 
+/* Keep the five-model demo centered as its content scales. */
+.gradio-container > .main.app:has(#choose-omnivcus) {
+    --demo-scale: 1.02;
+    width: calc(100% * var(--demo-scale));
+    margin-inline: calc(50% * (1 - var(--demo-scale)));
+}
+
 #space-header {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -291,13 +298,13 @@
     min-width: 0 !important;
     max-width: 100%;
 }
-#model-switch-label {
+#model-switch .model-label {
     flex: 0 0 auto !important;
     width: max-content !important;
     min-width: 0 !important;
     margin: 0;
 }
-#model-switch-label p {
+#model-switch .model-label p {
     margin: 0;
     color: var(--body-text-color);
     font-size: .875rem;
@@ -337,11 +344,13 @@
 
 #space-workspace .model-controls { gap: 12px; }
 /* Keep each model's controls mounted so its prompt and uploaded frame survive a switch. */
-body:has(#choose-fast21:not(.primary)) #space-workspace :is(#fast21-controls, #output-fast21, #warmup-fast21),
-body:has(#choose-text14:not(.primary)) #space-workspace :is(#text14-controls, #output-text14, #warmup-text14),
-body:has(#choose-text13:not(.primary)) #space-workspace :is(#text-controls, #output-text13, #warmup-text13),
-body:has(#choose-wan22:not(.primary)) #space-workspace :is(#wan22-controls, #output-wan22, #warmup-wan22),
-body:has(#choose-ltx25:not(.primary)) #space-workspace :is(#ltx25-controls, #output-ltx25, #warmup-ltx25) {
+body:not(:has(#choose-fast21.primary)) #space-workspace :is(#fast21-controls, #output-fast21, #warmup-fast21),
+body:not(:has(#choose-text14.primary)) #space-workspace :is(#text14-controls, #output-text14, #warmup-text14),
+body:not(:has(#choose-text13.primary)) #space-workspace :is(#text-controls, #output-text13, #warmup-text13),
+body:not(:has(#choose-wan22.primary)) #space-workspace :is(#wan22-controls, #output-wan22, #warmup-wan22),
+body:not(:has(#choose-ltx25.primary)) #space-workspace :is(#ltx25-controls, #output-ltx25, #warmup-ltx25),
+body:not(:has(#choose-kiwi.primary)) #space-workspace :is(#kiwi-controls, #output-kiwi, #warmup-kiwi),
+body:not(:has(#choose-omnivcus.primary)) #space-workspace :is(#omnivcus-controls, #output-omnivcus, #warmup-omnivcus) {
     display: none !important;
 }
 #fast-templates { grid-auto-rows: 1fr; }
@@ -488,16 +497,15 @@ body:has(#choose-ltx25:not(.primary)) #space-workspace :is(#ltx25-controls, #out
 }
 @media (max-width: 540px) {
     #model-switch, #model-switch-start { gap: 6px; }
-    #model-switch-label p { font-size: .8125rem; }
+    #model-switch .model-label p { font-size: .8125rem; }
     #model-switch :is(button, a) { padding: 4px 8px; font-size: .75rem; }
 }
 @media (max-width: 420px) {
-    #model-switch-label p { font-size: .75rem; }
+    #model-switch .model-label p { font-size: .75rem; }
     #model-switch :is(button, a) { padding-inline: 4px; }
 }
 
 #wan22-templates { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; }
-@media (max-width: 430px) { #wan22-templates { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* On phones, show the starting frame and video next to each other. */
 @media (max-width: 650px) {
@@ -509,7 +517,7 @@ body:has(#choose-ltx25:not(.primary)) #space-workspace :is(#ltx25-controls, #out
     #model-switch { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 3px 5px; }
     #model-switch-start { display: contents; }
     #model-switch-label { grid-column: 1 / -1; }
-    #model-switch-label p { font-size: .72rem; }
+    #model-switch .model-label p { font-size: .72rem; }
     #model-switch :is(button, a) { width: 100% !important; min-height: 25px; padding: 2px; font-size: .71rem; line-height: 1.15; }
     #space-workspace {
         display: grid;
@@ -523,11 +531,9 @@ body:has(#choose-ltx25:not(.primary)) #space-workspace :is(#ltx25-controls, #out
         --media-height: clamp(74px, 22vw, 128px);
     }
     #space-workspace :is(#input-pane, #output-pane) { display: contents; }
-    body:has(#choose-fast21.primary) #space-workspace #fast21-controls,
-    body:has(#choose-text13.primary) #space-workspace #text-controls,
-    body:has(#choose-text14.primary) #space-workspace #text14-controls,
-    body:has(#choose-wan22.primary) #space-workspace #wan22-controls,
-    body:has(#choose-ltx25.primary) #space-workspace #ltx25-controls { display: contents; }
+    #space-workspace :is(#fast21-controls, #text-controls, #text14-controls, #wan22-controls, #ltx25-controls) {
+        display: contents;
+    }
     #space-workspace .scene-presets { grid-column: 1/-1; grid-row: 1; gap: 3px; }
     #fast-templates, #wan22-templates { grid-template-columns: repeat(3, minmax(0,1fr)); }
     #space-workspace .scene-presets button { min-height: 25px; padding: 3px; font-size: .71rem; line-height: 1.15; }
@@ -548,6 +554,8 @@ body:has(#choose-ltx25:not(.primary)) #space-workspace :is(#ltx25-controls, #out
     #output-pane .output-controls { grid-column: 1/-1; grid-row: 4; gap: 5px; margin: 0; padding: 0; }
     #output-pane .output-fields, #output-pane .output-fields > .form { grid-template-columns: 1.1fr .65fr 1.1fr; gap: 5px; }
     #output-pane .output-fields label { font-size: .7rem; line-height: 1.1; }
+    #output-pane .output-fields .wrap-inner { padding-inline: 4px; }
+    #output-pane .output-fields input { font-size: .8rem; }
     #output-pane .output-fields :is(input[type=number], .container > .wrap) { min-height: 31px; height: 31px; }
     #output-pane .generate-video { min-height: 33px; padding-block: 3px; }
     #space-workspace [id^="warmup-"].warmup-slot { grid-column: 1/-1; grid-row: 5; }
@@ -559,16 +567,25 @@ body:has(#choose-ltx25:not(.primary)) #space-workspace :is(#ltx25-controls, #out
     :is(#text-controls,#text14-controls) .text-advanced { grid-column: 1/-1; grid-row: 4; gap: 2px; padding: 4px 6px; }
     :is(#text-controls,#text14-controls) .text-advanced h3 { font-size: .75rem; }
     :is(#text-controls,#text14-controls) .text-sliders > .form { gap: 6px; }
-    body:has(:is(#choose-text13,#choose-text14).primary) #output-pane .output-controls { grid-row: 5; }
-    body:has(#choose-text13.primary) #warmup-text13, body:has(#choose-text14.primary) #warmup-text14 { grid-row: 6; }
-    body:has(#choose-text13.primary) #space-workspace #generation-summary { grid-row: 7; }
+    #output-pane :is(#output-text13, #output-text14) { grid-row: 5; }
+    #space-workspace :is(#warmup-text13, #warmup-text14).warmup-slot { grid-row: 6; }
+    #model-switch:has(#choose-text13.primary) ~ #space-workspace #generation-summary { grid-row: 7; }
+}
+@media (max-width: 370px), (min-width: 651px) and (max-width: 930px) {
+    #space-workspace :is(#fast-templates, #wan22-templates) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    #space-workspace #output-pane .output-fields,
+    #space-workspace #output-pane .output-fields > .form {
+        grid-template-columns: 1.2fr .65fr 1fr;
+    }
 }
 @media (min-width: 651px) and (max-width: 800px) {
     #space-workspace { grid-template-columns: var(--workspace-columns); }
     #space-workspace [id^="warmup-"].warmup-slot { grid-column: 2; }
     #output-pane .output-controls { order: 0; }
     #input-pane :is(#fast-frame,.new-frame) { min-height: 136px; }
-    #output-pane #video-preview { min-height: 180px; }
+    #output-pane #video-preview { flex-grow: 1; min-height: 180px; }
 }
 
 /* Short landscape windows share the same controls with tighter spacing. */
@@ -580,7 +597,7 @@ body:has(#choose-ltx25:not(.primary)) #space-workspace :is(#ltx25-controls, #out
     .short-viewport #project-badges .badge-full { max-height: 14px; }
     .short-viewport #model-switch, .short-viewport #model-switch-start { flex-wrap: nowrap; gap: 4px; }
     .short-viewport #model-switch :is(button,a) { min-height: 25px; flex: 0 1 auto !important; font-size: .71rem; padding: 2px 5px; }
-    .short-viewport #model-switch-label p { font-size: .7rem; }
+    .short-viewport #model-switch .model-label p { font-size: .7rem; }
     .short-viewport #space-workspace { gap: 6px 10px; }
     .short-viewport #space-workspace .space-pane { min-height: 0; padding: 6px 9px; gap: 4px; }
     .short-viewport #space-workspace .model-controls { gap: 4px; }
@@ -603,4 +620,163 @@ body:has(#choose-ltx25:not(.primary)) #space-workspace :is(#ltx25-controls, #out
     .short-viewport #space-workspace .model-controls textarea { height: 38px !important; }
     .short-viewport #space-workspace .scene-presets button { min-height: 22px; padding: 2px; }
     .short-viewport .text-advanced h3 { line-height: 1.1; }
+}
+
+/* Center each category over its models in the local five-model demo. */
+#space-header:has(~ #model-switch #choose-omnivcus) {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+#model-switch:has(#choose-omnivcus) {
+    display: grid;
+    grid-template-columns: repeat(5, max-content);
+    justify-content: space-between;
+    gap: 10px 8px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+#model-switch:has(#choose-omnivcus) .model-label {
+    grid-row: 1;
+    justify-self: stretch;
+    width: auto !important;
+}
+#model-switch:has(#choose-omnivcus) #model-switch-label { grid-column: 1 / span 3; }
+#model-switch .task-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+    font-weight: 640;
+    letter-spacing: -.01em;
+}
+#model-switch .task-name::before,
+#model-switch .task-name::after {
+    content: "";
+    flex: 1 0 22px;
+    height: 1px;
+    background: var(--border-color-primary);
+}
+#model-switch .task-name svg {
+    display: inline-block;
+    width: 1.14em;
+    height: 1.14em;
+    margin-right: .42em;
+    vertical-align: -.18em;
+}
+@media (max-width: 1010px) {
+    #model-switch .task-name { gap: 5px; }
+    #model-switch .task-name::before, #model-switch .task-name::after { flex-basis: 8px; }
+}
+@media (max-width: 790px) {
+    #model-switch .task-name { gap: 3px; min-height: 2.65em; text-wrap: balance; }
+    #model-switch #label-kiwi .task-name span { max-width: 5em; }
+    #model-switch #label-omnivcus .task-name span { width: min-content; }
+}
+#model-switch:has(#choose-omnivcus) button {
+    grid-row: 2;
+    justify-self: center;
+    width: max-content !important;
+    padding-inline: var(--model-padding, 12px);
+    white-space: nowrap;
+}
+#model-switch:has(#choose-omnivcus) button:focus-visible { outline-offset: -3px; }
+
+@media (max-width: 1430px) {
+    #model-switch:has(#choose-omnivcus) button { --model-padding: 8px; font-size: .75rem; }
+    #model-switch:has(#choose-omnivcus) .model-label p { font-size: .8125rem; }
+}
+@media (max-width: 1265px) {
+    #model-switch:has(#choose-omnivcus) button { font-size: 0 !important; }
+    #model-switch:has(#choose-omnivcus) button::after {
+        content: var(--compact-name);
+        white-space: pre-line;
+        font-size: .8125rem;
+        line-height: 1.2;
+    }
+    #choose-wan22 { --compact-name: "Wan2.2-Fast-14B"; }
+    #choose-fast21 { --compact-name: "Wan2.1-Fast-14B"; }
+    #choose-text13 { --compact-name: "Wan2.1-1.3B"; }
+    #choose-kiwi { --compact-name: "Kiwi-Edit-5B"; }
+    #choose-omnivcus { --compact-name: "Wan2.2-OmniVCus-Fast-14B"; }
+}
+@media (max-width: 875px) {
+    #model-switch:has(#choose-omnivcus) button { --model-padding: 6px; }
+    #model-switch:has(#choose-omnivcus) button::after,
+    #model-switch:has(#choose-omnivcus) .model-label p { font-size: .75rem; }
+}
+@media (max-width: 730px) {
+    #model-switch:has(#choose-omnivcus) { column-gap: 8px; }
+    #choose-wan22 { --compact-name: "Wan2.2\A Fast-14B"; }
+    #choose-fast21 { --compact-name: "Wan2.1\A Fast-14B"; }
+    #choose-text13 { --compact-name: "Wan2.1\A 1.3B"; }
+    #choose-kiwi { --compact-name: "Kiwi-Edit\A 5B"; }
+    #choose-omnivcus { --compact-name: "Wan2.2-OmniVCus\A Fast-14B"; }
+}
+@media (max-width: 620px) {
+    #model-switch #model-switch-label .task-name span { max-width: 40vw; }
+}
+@media (max-width: 540px) {
+    #model-switch:has(#choose-omnivcus) { gap: 9px 2px; }
+    #model-switch .task-name { gap: 1px; }
+    #model-switch .task-name::before, #model-switch .task-name::after { flex-basis: clamp(2px, 10vw - 41px, 12px); }
+    #model-switch .task-name svg { margin-right: .25em; }
+    #model-switch:has(#choose-omnivcus) button {
+        --model-padding: clamp(2px, 3vw - 8px, 6px);
+        border-radius: 12px;
+        padding-block: 4px;
+    }
+    #model-switch:has(#choose-omnivcus) button::after,
+    #model-switch:has(#choose-omnivcus) .model-label p { font-size: clamp(9px, 2.8vw, 12px); }
+    #choose-omnivcus { --compact-name: "Wan2.2\A OmniVCus\A Fast-14B"; }
+}
+
+#space-workspace :is(.clip-presets, .clip-pair) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+}
+#space-workspace #kiwi-templates {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: 6px;
+}
+#space-workspace #kiwi-templates button { text-wrap: balance; }
+@media (min-width: 651px) and (max-width: 1000px) {
+    #space-workspace #kiwi-templates button { font-size: .69rem; padding-inline: 2px; }
+    #kiwi-controls .clip-heading { min-height: 2.7em; }
+}
+#space-workspace .clip-media > .clip-preview {
+    flex-grow: 1;
+    border: 1px solid var(--border-color-primary);
+    border-radius: 7px;
+    overflow: hidden;
+}
+#space-workspace .clip-media :is(video, img) { object-fit: contain; }
+#space-workspace .clip-pair { align-items: stretch; flex: 1 1 auto; }
+#space-workspace .clip-help p { margin: 0; font-size: .8rem; color: var(--body-text-color-subdued); }
+#space-workspace .clip-media { gap: 6px; }
+#space-workspace .clip-heading p { margin: 0; font-size: .83rem; color: var(--body-text-color-subdued); }
+#space-workspace .clip-media .new-upload-frame { flex: 0 0 auto; }
+
+@media (max-width: 650px) {
+    #space-workspace .clip-heading p { font-size: .72rem; }
+    #space-workspace #kiwi-templates { gap: 3px; }
+    #space-workspace #input-pane .clip-media .new-upload-frame { font-size: .75rem; min-height: 30px; }
+    #model-switch:has(#choose-kiwi.primary, #choose-omnivcus.primary) ~ #space-workspace {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+    #model-switch:has(#choose-kiwi.primary, #choose-omnivcus.primary) ~ #space-workspace #video-preview {
+        order: 1;
+        height: clamp(150px, 46vw, 240px) !important;
+    }
+    #model-switch:has(#choose-kiwi.primary, #choose-omnivcus.primary) ~ #space-workspace .output-controls { order: 0; }
+    #model-switch:has(#choose-kiwi.primary, #choose-omnivcus.primary) ~ #space-workspace #generation-summary { order: 2; }
+    #model-switch:has(#choose-kiwi.primary, #choose-omnivcus.primary) ~ #space-workspace .model-controls { gap: 7px; }
+    #space-workspace :is(#kiwi-prompt, #omnivcus-prompt) textarea { height: 60px !important; }
+    #space-workspace .clip-media > .clip-preview { height: clamp(100px, 32vw, 165px) !important; }
+    #space-workspace .clip-help p { font-size: .73rem; }
 }

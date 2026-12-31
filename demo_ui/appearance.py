@@ -23,6 +23,30 @@ PROJECT_RESOURCES = (
 )
 
 
+TASK_ICONS = {
+    "wan22": '<rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-3v10l-6-3"/>',
+    "kiwi": '<path d="M4 20h4L21 7l-4-4L4 16v4Zm10-14 4 4M4 20h16"/>',
+    "omnivcus": (
+        '<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="10" r="3"/>'
+        '<path d="M6 20v-1a5 5 0 0 1 5-4h2a5 5 0 0 1 5 4v1"/>'
+    ),
+}
+
+
+def model_label(title, elem_id, key=None):
+    props = dict(elem_id=elem_id, elem_classes=["model-label"], min_width=0)
+    if key not in TASK_ICONS:
+        return gr.Markdown(title, **props)
+    return gr.HTML(
+        '<p class="task-name" role="heading" aria-level="2"><span>'
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        f'{TASK_ICONS[key]}</svg>{escape(title)}</span></p>',
+        padding=False,
+        **props,
+    )
+
+
 def resource_badges(online_demo_url):
     directory = Path(__file__).with_name("badges")
     online_demo = ("online-demo", "Online Demo on Hugging Face", "🤗 Demo", online_demo_url)

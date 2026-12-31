@@ -6,7 +6,7 @@ import math
 import os
 from pathlib import Path
 
-from model_path import FOLDER, model_directory
+from model_path import MODEL_NAME, model_directory
 
 
 def location(variable, default):
@@ -91,9 +91,21 @@ elif os.getenv("PHYGDPO_PAIRS_CSV") and PAIRS.is_file():
     ):
         run_suffix = Path("generated") / digest(PAIRS)[:16]
 CACHE = location("PHYGDPO_CACHE_DIR", ROOT / "features" / run_suffix)
-TRAIN_DIR = location("PHYGDPO_TRAIN_DIR", STUDIO / "models" / "train" / FOLDER / run_suffix)
-SFT = TRAIN_DIR / "sft"
-DPO = TRAIN_DIR / "dpo"
+TRAIN_DIR = location("PHYGDPO_TRAIN_DIR", STUDIO / "models/train" / MODEL_NAME)
+# An explicit run directory already identifies the experiment, including its seed.
+stage_suffix = Path() if os.getenv("PHYGDPO_TRAIN_DIR") else run_suffix
+SFT = TRAIN_DIR / "sft" / stage_suffix
+DPO = TRAIN_DIR / "phygdpo" / stage_suffix
+SFT_CHECKPOINTS, DPO_CHECKPOINTS = SFT, DPO
+
+# Only opt into the old layout when resuming a saved run selected by the user.
+if os.getenv("PHYGDPO_TRAIN_DIR") and (
+    any(TRAIN_DIR.glob("sft/checkpoints/step-*/training.json"))
+    or any(TRAIN_DIR.glob("dpo/checkpoints/step-*/training.json"))
+):
+    DPO = TRAIN_DIR / "dpo"
+    SFT_CHECKPOINTS, DPO_CHECKPOINTS = SFT / "checkpoints", DPO / "checkpoints"
+
 DATASET = location("PHYGDPO_POSITIVE_CSV", os.getenv("PHYGDPO_SFT_CSV", positive_manifest(DATA)))
 WIDTH, HEIGHT, FRAMES, FPS = 832, 480, 81, 15
 GPUS = int(os.getenv("PHYGDPO_WORLD_SIZE", "8"))
@@ -111,9 +123,8 @@ SAMPLES = len(read_csv(DATASET)) if DATASET.is_file() else 1403
 UPDATES = math.ceil(SAMPLES / BATCH)
 INIT_ADAPTER = location(
     "PHYGDPO_INIT_ADAPTER",
-    SFT
-    / "checkpoints"
-    / f"step-{min(SAVE_EVERY,UPDATES):04d}"
+    SFT_CHECKPOINTS
+    / f"step-{min(SAVE_EVERY, UPDATES):04d}"
     / "pytorch_lora_weights.safetensors",
 )
 BOUNDARIES = list(range(DPO_SAVE_EVERY, UPDATES, DPO_SAVE_EVERY)) + [UPDATES]

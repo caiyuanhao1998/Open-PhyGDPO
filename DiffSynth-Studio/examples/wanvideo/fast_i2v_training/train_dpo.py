@@ -15,6 +15,7 @@ from settings import (
     INIT_ADAPTER,
     PAIRS,
     DPO as RUN,
+    DPO_CHECKPOINTS as CHECKPOINTS,
     SAMPLES,
     SEED,
     UPDATES,
@@ -41,7 +42,6 @@ from train_sft import (
 )
 from training_utils import preference_coefficient
 
-CHECKPOINTS = RUN / "checkpoints"
 METRICS = RUN / "logs/metrics.jsonl"
 
 from safetensors import safe_open

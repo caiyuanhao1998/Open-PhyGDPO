@@ -45,7 +45,8 @@ def error(net, condition, text, noise, sigma, timestep, clean):
 
 def train(args, rows, device, rank, world, mesh):
     objective = args.stage
-    output = args.output or STUDIO / "models/train/Wan2.2-Fast-TI2V-14B" / objective
+    stage_dir = "phygdpo" if objective == "dpo" else objective
+    output = args.output or STUDIO / "models/train/Wan2.2-Fast-TI2V-14B" / stage_dir
     order = torch.randperm(
         len(rows), generator=torch.Generator().manual_seed(SEED)
     ).tolist()

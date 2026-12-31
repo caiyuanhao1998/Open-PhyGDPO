@@ -30,7 +30,7 @@ accelerate launch \
   --learning_rate 1e-5 \
   --total_training_steps 3000 \
   --remove_prefix_in_ckpt "pipe.dit." \
-  --output_path "models/train/Wan2.1-T2V-1.3B_PhyGDPO" \
+  --output_path "models/train/Wan2.1-T2V-1.3B/phygdpo" \
   --lora_base_model "dit" \
   --lora_target_modules "q,k,v,o,ffn.0,ffn.2" \
   --lora_rank 48 \

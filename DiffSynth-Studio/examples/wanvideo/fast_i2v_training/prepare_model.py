@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from model_path import FOLDER
-from presets import SPACE
+from phygdpo_bench import demo_inputs
 from settings import INIT_ADAPTER, MODEL, ROOT, digest
 
 REPO = "CaiYuanhao/PhyGDPO"
@@ -12,26 +12,6 @@ REVISION = "64029230b488e0ab5c32a44144562c7e31969f00"
 ADAPTER = "epoch-0.safetensors"
 ADAPTER_HASH = "d445132ac0aa057755805fc00919b9cb0bbfd5efdc27d8c296156b33f04b3a3f"
 BASE_FILES = json.loads(Path(__file__).with_name("model-files.json").read_text())
-
-
-def demo_inputs(case_ids=None, verify_only=False):
-    """Fetch and verify the released conditioning and noise for the selected Space presets."""
-    files = {key: SPACE["scenes"][key]["conditioning_sha256"] for key in
-             (case_ids if case_ids is not None else SPACE["scenes"])}
-    files["seed-0"] = SPACE["noise_sha256"]
-    directory = ROOT / "models/space-inputs"
-    paths = {}
-    for name, expected in files.items():
-        filename = f"templates/fast14b/conditioning/{name}.safetensors"
-        path = directory / filename
-        if not path.is_file() and not verify_only:
-            from huggingface_hub import hf_hub_download
-            path = Path(hf_hub_download("CaiYuanhao/PhyGDPO-Wan", filename, repo_type="space",
-                                       revision=SPACE["revision"], local_dir=directory))
-        if not path.is_file() or digest(path) != expected:
-            raise ValueError(f"Missing or incorrect Space input: {path}")
-        paths[name] = path
-    return paths
 
 
 def verify_base(directory):

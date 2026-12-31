@@ -27,25 +27,19 @@ from transformers import (
 
 
 from encode import atomic_save, raw_video
+from phygdpo_bench import ASSETS, MANIFEST, frame_path
 from cache_identity import component_hash, fingerprint, recipe_hash
 from settings import CACHE, DATASET, GPUS, MODEL, ROOT, digest, read_csv, select_cases, write_json
 from train_sft import make_model
 from training_utils import install_adapter
 
-ASSETS = Path(__file__).resolve().parent / "evaluation"
 
-
-def read_plan():
-    path = ASSETS / "scenes.json"
-    plan = json.loads(path.read_text())
+def read_plan(requested=None):
+    plan = json.loads(MANIFEST.read_text(encoding="utf-8"))
     by_sport = defaultdict(list)
     for row in plan["scenes"]:
         by_sport[row["scene"]].append(row)
-        if (
-            row["case_id"] != f"{row['scene']}-p{row['variant']}"
-            or row["seed"] != 0
-            or digest(ASSETS / row["image"]) != row["image_sha256"]
-        ):
+        if row["case_id"] != f"{row['scene']}-p{row['variant']}" or row["seed"] != 0:
             raise ValueError(f"Changed comparison input {row['case_id']}")
     if len(by_sport) != 16 or any(
         {r["variant"] for r in group} != {1, 2, 3, 4}
@@ -62,7 +56,11 @@ def read_plan():
         raise ValueError("Duplicate source video across evaluation scenes")
     if DATASET.is_file() and ids.intersection(r["vid"] for r in read_csv(DATASET)):
         raise ValueError("Evaluation source IDs overlap the training set")
-    return plan, digest(path)
+    # Validate the whole manifest, but only fetch the requested first frames.
+    plan["scenes"] = select_cases(plan["scenes"], requested)
+    for row in plan["scenes"]:
+        row["image"] = str(frame_path(row["case_id"]))
+    return plan, digest(MANIFEST)
 
 
 def feature_path(row, features_hash, root):
@@ -103,6 +101,19 @@ def valid_features(path, features_hash, settings):
         return False
 
 
+def encode_prompt(text_encoder, tokens):
+    # Keep UMT5 stable across prompt batch sizes without changing DiT matmuls.
+    matmul = torch.backends.cuda.matmul
+    previous = matmul.allow_bf16_reduced_precision_reduction
+    if hasattr(matmul, "allow_bf16_reduced_precision_reduction_split_k"):
+        previous = (previous, matmul.allow_bf16_reduced_precision_reduction_split_k)
+    try:
+        matmul.allow_bf16_reduced_precision_reduction = False
+        return text_encoder(tokens.input_ids, tokens.attention_mask).last_hidden_state
+    finally:
+        matmul.allow_bf16_reduced_precision_reduction = previous
+
+
 @torch.no_grad()
 def encode_inputs(rows, features_hash, settings, rank, device, root, text_batch_size=None):
     rows = [r for r in rows[rank::GPUS] if not valid_features(feature_path(r, features_hash, root), features_hash, settings)]
@@ -125,7 +136,7 @@ def encode_inputs(rows, features_hash, settings, rank, device, root, text_batch_
             [prompt_clean(row["prompt"]) for row in rows[start:start + batch_size]],
             max_length=512, padding="max_length", truncation=True, return_tensors="pt",
         ).to(device)
-        states = text_encoder(tokens.input_ids, tokens.attention_mask).last_hidden_state
+        states = encode_prompt(text_encoder, tokens)
         states = states.masked_fill(~tokens.attention_mask.bool().unsqueeze(-1), 0)
         text.extend(states.bfloat16().cpu().split(1))
     del text_encoder, states, tokens
@@ -383,8 +394,7 @@ def main():
         plan = json.loads(args.jobs.read_text())
         plan_hash = fingerprint(plan)
     else:
-        plan, plan_hash = read_plan()
-        plan["scenes"] = select_cases(plan["scenes"], args.case)
+        plan, plan_hash = read_plan(args.case)
     if args.stage == "check":
         print(f"Verified {len(plan['scenes'])} matched inputs, plan {plan_hash}")
         return

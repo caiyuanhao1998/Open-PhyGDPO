@@ -2,7 +2,8 @@
 import os
 from pathlib import Path
 
-FOLDER = "Wan2.1-Fast-TI2V-14B_PhyGDPO"
+MODEL_NAME = "Wan2.1-Fast-TI2V-14B"
+FOLDER = f"{MODEL_NAME}_PhyGDPO"
 
 
 def model_directory(run_dir):

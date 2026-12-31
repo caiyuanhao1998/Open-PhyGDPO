@@ -9,6 +9,7 @@
 [![arXiv](https://img.shields.io/badge/paper-arxiv-179bd3)](https://arxiv.org/abs/2512.24551)
 [![project](https://img.shields.io/badge/project-page-green)](https://caiyuanhao1998.github.io/project/PhyGDPO/)
 [![Hugging Face](https://img.shields.io/badge/🤗%20Hugging%20Face-Data-yellow)](https://huggingface.co/datasets/CaiYuanhao/PhyGDPO)
+[![Hugging Face](https://img.shields.io/badge/🤗%20Hugging%20Face-Benchmark-yellow)](https://huggingface.co/datasets/CaiYuanhao/PhyGDPO-Bench)
 [![Hugging Face](https://img.shields.io/badge/🤗%20Hugging%20Face-Model-yellow)](https://huggingface.co/CaiYuanhao/PhyGDPO)
 [![Hugging Face](https://img.shields.io/badge/🤗%20Online-Demo-yellow)](https://huggingface.co/spaces/CaiYuanhao/PhyGDPO-Wan)
 
@@ -166,7 +167,7 @@ We use the Wan2.1-T2V-14B as the base model and post-train it with our PhyGDPO f
 
 For joint audio-video generation with **LTX-2.5-Fast-22B**, see the [LTX-2.5 guide](LTX-2/README.md) for post-training and inference.
 
-Image-to-video training and inference are available for **Wan2.2-Fast-14B**, with SFT and unscored online PhyGDPO. See the model weights, inference commands, and comparisons in the [Wan2.2 guide](DiffSynth-Studio/README.md#23-inference).
+Image-to-video training and inference are available for **Wan2.2-Fast-14B**, with SFT and unscored online PhyGDPO. See the model weights, inference commands, and comparisons in the [Wan2.2 guide](DiffSynth-Studio/README.md#24-inference).
 
 &nbsp;
 

@@ -9,6 +9,7 @@ from pathlib import Path
 from diffusers import AutoencoderKLWan, UniPCMultistepScheduler, WanTransformer3DModel
 from diffusers.pipelines.wan.pipeline_wan_i2v import prompt_clean
 from diffusers.video_processor import VideoProcessor
+from huggingface_hub.errors import LocalEntryNotFoundError
 import numpy as np
 from peft import LoraConfig
 from peft.utils import set_peft_model_state_dict
@@ -27,8 +28,13 @@ STEPS, FPS = 4, 16
 REVISION = "91ab6cd3008aab349d7d25ca1038cc8316739d90"
 
 
-def example_file(name):
-    return example_tensor("Wan", REVISION, "wan22", name)
+def example_tensors(name):
+    try:
+        path = example_tensor("Wan", REVISION, "wan22", name)
+    except LocalEntryNotFoundError:
+        print(f"Preset {name} unavailable. Computing locally.", flush=True)
+        return None
+    return load_file(str(path))
 
 
 def evaluation_ffn(forward, tokens):
@@ -153,8 +159,8 @@ def generate(prepared, prompt, image, path, case_id, seed, width, height, frames
     device = torch.device("cuda")
     progress(0.04, desc="Preparing the prompt and starting frame")
     native_size = (width, height, frames) == (832, 480, 81)
-    if case_id:
-        cached = load_file(str(example_file(f"{case_id}.safetensors")))
+    cached = example_tensors(f"{case_id}.safetensors") if case_id else None
+    if cached is not None:
         text = cached["text"].to(device)
         condition = cached["condition"].to(device) if native_size else None
     else:
@@ -168,9 +174,9 @@ def generate(prepared, prompt, image, path, case_id, seed, width, height, frames
     cutoff = prepared.cutoff
     generator = torch.Generator(device=device).manual_seed(seed)
     shape = (1, 16, *condition.shape[2:])
-    use_recorded_noise = case_id is not None and native_size
-    if use_recorded_noise:
-        latent = load_file(str(example_file(f"noise-{seed}.safetensors")))["noise"]
+    noise = example_tensors(f"noise-{seed}.safetensors") if case_id and native_size else None
+    if noise is not None:
+        latent = noise["noise"]
         if tuple(latent.shape) != shape or latent.dtype != torch.float32:
             raise ValueError("Unexpected initial noise for this example.")
         latent = latent.to(device)

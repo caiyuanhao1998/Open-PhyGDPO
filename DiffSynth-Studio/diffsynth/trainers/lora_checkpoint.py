@@ -28,35 +28,28 @@ def checkpoint_read_lock(accelerator, directories):
 
 
 @contextmanager
-def staged_checkpoint(accelerator, adapter, state_dir):
-    """Publish a matching adapter and state only after all ranks finish writing."""
+def staged_checkpoint(accelerator, step_dir):
+    """Publish the whole step directory only after all ranks finish writing."""
+    tag = step_dir.name
     with ExitStack() as stack:
         shared_path = [None]
         if accelerator.is_main_process:
-            staging = stack.enter_context(TemporaryDirectory(prefix=f".{adapter.stem}-", dir=adapter.parent))
-            (Path(staging) / "state").mkdir()
-            shared_path[0] = staging
+            staging = stack.enter_context(TemporaryDirectory(prefix=f".{tag}-", dir=step_dir.parent))
+            shared_path[0] = Path(staging) / tag
+            (shared_path[0] / f"state-{tag}").mkdir(parents=True)
         stage = Path(broadcast_object_list(shared_path)[0])
-        yield stage / "adapter.safetensors", stage / "state"
+        yield stage / f"{tag}.safetensors", stage / f"state-{tag}"
         accelerator.wait_for_everyone()
         if accelerator.is_main_process:
-            # Serialize publications. An interrupted retry can leave an older
-            # state directory, including frozen weights from the legacy format.
-            with FileLock(adapter.parent / ".checkpoint.lock"):
-                previous_state = stage / "previous-state"
-                previous_adapter = stage / "previous-adapter"
-                if state_dir.exists() or state_dir.is_symlink():
-                    state_dir.replace(previous_state)
+            with FileLock(step_dir.parent / ".checkpoint.lock"):
+                previous = stage.parent / "previous"
+                if step_dir.exists() or step_dir.is_symlink():
+                    step_dir.replace(previous)
                 try:
-                    if adapter.exists() or adapter.is_symlink():
-                        adapter.replace(previous_adapter)
-                    (stage / "adapter.safetensors").replace(adapter)
-                    (stage / "state").replace(state_dir)
+                    stage.replace(step_dir)
                 except OSError:
-                    if previous_adapter.exists() or previous_adapter.is_symlink():
-                        previous_adapter.replace(adapter)
-                    if previous_state.exists() or previous_state.is_symlink():
-                        previous_state.replace(state_dir)
+                    if previous.exists() or previous.is_symlink():
+                        previous.replace(step_dir)
                     raise
         accelerator.wait_for_everyone()
 
