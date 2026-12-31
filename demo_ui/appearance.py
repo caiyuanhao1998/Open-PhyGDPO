@@ -11,7 +11,7 @@ PROJECT_RESOURCES = (
     ("github", "GitHub repository", "GitHub", "https://github.com/caiyuanhao1998/Open-PhyGDPO"),
     (
         "meta-ai",
-        "Meta AI research report",
+        "Meta AI Report",
         "Meta",
         "https://ai.meta.com/research/publications/phygdpo-physics-aware-groupwise-direct-preference-optimization-for-physically-consistent-text-to-video-generation/",
     ),
