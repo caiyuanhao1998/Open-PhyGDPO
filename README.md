@@ -4,8 +4,8 @@
 
 <p align="center"> <img src="PhyAugPipe/img/logo.png" width="250px"> </p>
 
-[![Meta AI](img/badges/meta-ai.png)](https://ai.meta.com/research/publications/phygdpo-physics-aware-groupwise-direct-preference-optimization-for-physically-consistent-text-to-video-generation/)
-[![Zhihu](img/badges/zhihu.png)](https://zhuanlan.zhihu.com/p/2060200098131350370)
+[![Meta AI](demo_ui/badges/meta-ai.svg)](https://ai.meta.com/research/publications/phygdpo-physics-aware-groupwise-direct-preference-optimization-for-physically-consistent-text-to-video-generation/)
+[![Zhihu](demo_ui/badges/zhihu.svg)](https://zhuanlan.zhihu.com/p/2060200098131350370)
 [![arXiv](https://img.shields.io/badge/paper-arxiv-179bd3)](https://arxiv.org/abs/2512.24551)
 [![project](https://img.shields.io/badge/project-page-green)](https://caiyuanhao1998.github.io/project/PhyGDPO/)
 [![Hugging Face](https://img.shields.io/badge/🤗%20Hugging%20Face-Data-yellow)](https://huggingface.co/datasets/CaiYuanhao/PhyGDPO)
@@ -142,6 +142,7 @@ This is a re-implementation of our work "PhyGDPO: Physics-Aware Groupwise Direct
 
 ### News
 
+- **2026.12.31 :** PhyGDPO now supports **video editing** and **video customization**. Feel free to check out the [results](https://caiyuanhao1998.github.io/project/PhyGDPO/#part-c) and try the [online demo](https://huggingface.co/spaces/CaiYuanhao/PhyGDPO-Wan)!
 - **2026.12.02 :** PhyGDPO now supports **audio-video generation**. We have open-sourced our [LTX-2.5 post-training code](LTX-2/README.md). Feel free to check it out!
 - **2026.11.24 :** We built an [online demo](https://huggingface.co/spaces/CaiYuanhao/PhyGDPO-Wan) on HuggingFace. Welcome to have a try 🤗
 - **2026.11.24 :** PhyGDPO now supports **Image-to-Video Generation**. We successfully applied it to **Wan-2.1-Fast-14B** to generate sports videos from a starting frame and a text prompt.
