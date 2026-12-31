@@ -136,7 +136,7 @@
 
 
 ### Introduction
-This is a re-implementation of our work "PhyGDPO: Physics-Aware Groupwise Direct Preference Optimization for Physically Consistent Text-to-Video Generation" using public datasets and re-trained model based on public codes. In this work, we present a data construction pipeline, PhyAugPipe, that can create data pairs and a new direct preference optimization framework, PhyGDPO, for physically plausile text-to-video generation. If you find our repo useful, please give it a star ⭐ and consider citing our paper. Thank you :)
+This is a re-implementation of our work "PhyGDPO: Physics-Aware Groupwise Direct Preference Optimization for Physically Consistent Text-to-Video Generation" using public datasets and re-trained model based on public codes. In this work, we present a data construction pipeline, PhyAugPipe, that can create data pairs and a new direct preference optimization framework, PhyGDPO, for physically plausible video generation. PhyGDPO supports text-to-video (T2V) generation, image-to-video (I2V) generation, audio-video generation, video editing, and video customization. If you find our repo useful, please give it a star ⭐ and consider citing our paper. Thank you :)
 
 
 
@@ -157,18 +157,18 @@ This is a re-implementation of our work "PhyGDPO: Physics-Aware Groupwise Direct
 
 
 &nbsp;
-&nbsp;
+
 
 ## 1. Data Construction
 To construct training pairs from scratch using the original text-to-video data, follow the [PhyAugPipe guide](PhyAugPipe/README.md). To use our released training pairs, skip this step and follow the download instructions in [DiffSynth-Studio](DiffSynth-Studio/) folder.
+
 &nbsp;
 
 ## 2. Model Training and Inference
-We use the Wan2.1-T2V-14B as the base model and post-train it with our PhyGDPO framework. Our code is developed based on the DiffSynth GitHub repository. Please enter the [DiffSynth-Studio](DiffSynth-Studio/) folder and refer to its `README.md` for detailed instructions on model training and inference.
+For text and image to video generation, video editing, and video customization, we use Wan2.1 and Wan2.2 as the base models and post-train them with our PhyGDPO framework. Our code is developed based on the DiffSynth GitHub repository. Please enter the [DiffSynth-Studio](DiffSynth-Studio/) folder and refer to its `README.md` for detailed instructions on model training and inference.
 
 For joint audio-video generation with **LTX-2.5-Fast-22B**, see the [LTX-2.5 guide](LTX-2/README.md) for post-training and inference.
 
-Image-to-video training and inference are available for **Wan2.2-Fast-14B**, with SFT and unscored online PhyGDPO. See the model weights, inference commands, and comparisons in the [Wan2.2 guide](DiffSynth-Studio/README.md#24-inference).
 
 &nbsp;
 
